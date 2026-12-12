@@ -572,6 +572,8 @@
       color: var(--secondary-text);
       scrollbar-gutter: stable;
     }
+    #privacy-clear-cache-btn:hover:not(:disabled) { border-color: var(--gradient-start); color: var(--gradient-start); }
+    #privacy-clear-cache-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     #info-modal .info-modal-body h3, #privacy-modal .info-modal-body h3 {
       margin: 1.45rem 0 0.65rem;
       color: var(--primary-text);
@@ -2201,9 +2203,13 @@
             checks stay fast.</li>
         </ul>
         <p>
-          You can clear this data at any time using your browser's site-data controls. The site does not use
+          You can clear this data at any time below or using your browser's site-data controls. The site does not use
           tracking cookies.
         </p>
+        <div id="privacy-cache-controls" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:0.65rem 0.85rem;margin:0.5rem 0 1rem;border:1px solid var(--border-color);border-radius:8px;background:var(--pill-bg);">
+          <span id="privacy-cache-status" style="font-size:0.85rem;color:var(--secondary-text);">Checking local cache...</span>
+          <button type="button" id="privacy-clear-cache-btn" style="display:inline-flex;align-items:center;padding:0.4rem 0.85rem;font-size:0.85rem;font-weight:500;background:var(--card-bg);color:var(--primary-text);border:1px solid var(--border-color);border-radius:6px;cursor:pointer;">Clear Cache</button>
+        </div>
 
         <h3>Third-Party Services</h3>
         <p>
@@ -3785,6 +3791,35 @@
       error: `<svg width="24" height="24" aria-hidden="true" style="color:var(--error-color)"><use href="#ic-error"/></svg>`,
     };
 
+    function refreshPrivacyCacheStatus(justCleared = false) {
+      const statusEl = document.getElementById("privacy-cache-status");
+      const btn = document.getElementById("privacy-clear-cache-btn");
+      if (!statusEl || !btn) return;
+      const cache = typeof getCache === "function" ? getCache() : null;
+      const modEntries = cache?.entries ? Object.keys(cache.entries).length : 0;
+      const searchEntries = typeof searchResponseCache !== "undefined" ? searchResponseCache.size : 0;
+      const hasLocalMeta = (() => {
+        try {
+          return Boolean(localStorage.getItem(MC_VERSIONS_CACHE_KEY) || localStorage.getItem(MODRINTH_STATS_CACHE_KEY));
+        } catch (_) { return false; }
+      })();
+      const totalLookups = modEntries + searchEntries;
+      if (justCleared) {
+        statusEl.textContent = "Local cache cleared.";
+        btn.disabled = true;
+      } else if (totalLookups > 0 || hasLocalMeta) {
+        const parts = [];
+        if (modEntries > 0) parts.push(`${modEntries} mod lookup${modEntries === 1 ? "" : "s"}`);
+        if (searchEntries > 0) parts.push(`${searchEntries} search result${searchEntries === 1 ? "" : "s"}`);
+        if (hasLocalMeta) parts.push("MC version & stats cache");
+        statusEl.textContent = `Cached locally: ${parts.join(", ")}.`;
+        btn.disabled = false;
+      } else {
+        statusEl.textContent = "No cached data stored locally.";
+        btn.disabled = true;
+      }
+    }
+
     for (const [triggerId, modalEl, closeBtn, tplId] of [
       ["#help-link", infoModal, modalCloseButton, "info-modal-body-template"],
       ["#privacy-link", privacyModal, privacyModalCloseButton, "privacy-modal-body-template"],
@@ -3792,12 +3827,24 @@
       document.addEventListener("click", (e) => {
         if (!e.target.closest(triggerId)) return;
         ensureModalBodyFromTemplate(modalEl, tplId);
+        if (modalEl === privacyModal) refreshPrivacyCacheStatus();
         showModalWithScrollLock(modalEl);
       });
       const close = () => hideModalWithScrollUnlock(modalEl);
       closeBtn.addEventListener("click", close);
       attachOverlayBackdropClose(modalEl, close);
     }
+
+    privacyModal.addEventListener("click", (e) => {
+      if (!e.target.closest("#privacy-clear-cache-btn")) return;
+      if (typeof clearCache === "function") clearCache();
+      if (typeof searchResponseCache !== "undefined") searchResponseCache.clear();
+      try {
+        localStorage.removeItem(MC_VERSIONS_CACHE_KEY);
+        localStorage.removeItem(MODRINTH_STATS_CACHE_KEY);
+      } catch (_) {}
+      refreshPrivacyCacheStatus(true);
+    });
 
     clearResultsButton.addEventListener("click", resetResults);
 
@@ -7954,7 +8001,7 @@
         findCard: (key) => document.querySelector(`#results-${name} .result-card[${attr}="${CSS.escape(String(key))}"]`),
       }));
 
-      const sectionBulkState = Object.fromEntries(extraBulkSections.map((c) => [c.name, { mode: false, selected: new Set() }]));
+      const sectionBulkState = Object.fromEntries(extraBulkSections.map((c) => [c.name, { mode: false, selected: new Set(), lastClickedIndex: null }]));
 
       const updateSectionBulkCount = (cfg) => syncBulkBarState({
         selector: cfg.sectionSelector,
@@ -8000,7 +8047,7 @@
         document.getElementById(cfg.barId)?.classList.toggle('show', enabled);
         document.getElementById(cfg.modeBtnId)?.classList.toggle('active', enabled);
         if (enabled) injectSelectButtonsForSection(cfg);
-        else { state.selected.clear(); removeSelectButtonsForSection(cfg); }
+        else { state.selected.clear(); state.lastClickedIndex = null; removeSelectButtonsForSection(cfg); }
         updateSectionBulkCount(cfg);
         refreshUndoButtonState();
       }
@@ -8022,7 +8069,6 @@
       };
 
       extraBulkSections.forEach((cfg) => {
-        // Delegated click for injected .bulk-select-action buttons (0 per-card listeners!)
         document.querySelector(cfg.sectionSelector)?.addEventListener('click', (e) => {
           const btn = e.target.closest('.bulk-select-action');
           if (!btn) return;
@@ -8032,11 +8078,18 @@
           const key = card && cfg.getCardKey(card);
           if (!key) return;
           const state = sectionBulkState[cfg.name];
-          const next = !state.selected.has(key);
-          if (next) state.selected.add(key);
-          else state.selected.delete(key);
-          setCardSelectionVisual(card, next);
-          updateSectionBulkCount(cfg);
+          applyBulkCardClick({
+            selector: cfg.sectionSelector,
+            card,
+            key,
+            selected: state.selected,
+            getKey: cfg.getCardKey,
+            setVisual: setCardSelectionVisual,
+            getLastIdx: () => state.lastClickedIndex,
+            setLastIdx: (idx) => { state.lastClickedIndex = idx; },
+            shiftKey: e.shiftKey,
+            onAfter: () => updateSectionBulkCount(cfg),
+          });
         });
 
         document.getElementById(cfg.modeBtnId)?.addEventListener('click', () => {
@@ -8044,12 +8097,13 @@
         });
 
         document.getElementById(cfg.selectAllBtnId)?.addEventListener('click', () => {
+          const state = sectionBulkState[cfg.name];
           toggleSelectAllIn({
             selector: cfg.sectionSelector,
-            selected: sectionBulkState[cfg.name].selected,
+            selected: state.selected,
             getKey: cfg.getCardKey,
             setVisual: setCardSelectionVisual,
-            onAfter: () => updateSectionBulkCount(cfg),
+            onAfter: (cleared) => { if (cleared) state.lastClickedIndex = null; updateSectionBulkCount(cfg); },
           });
         });
 
@@ -8060,6 +8114,7 @@
             return;
           }
           const removalCount = state.selected.size;
+          state.lastClickedIndex = null;
           if (cfg.name === 'warning') {
             removeProjectBulkSelection(state.selected, 'warning', 'incompatible ', () => {
               if (typeof window.refreshExtraBulkSelectButtons === 'function') window.refreshExtraBulkSelectButtons();
@@ -9419,20 +9474,49 @@
     function applyMarkdownHtml(targetEl, rawHtml) {
       const tpl = document.createElement("template");
       tpl.innerHTML = rawHtml;
+      tpl.content.querySelectorAll("script, style, object, embed, form, base, meta, link").forEach((el) => el.remove());
+      for (const el of tpl.content.querySelectorAll("*")) {
+        for (const attr of Array.from(el.attributes)) {
+          const name = attr.name.toLowerCase();
+          if (name.startsWith("on") || name === "srcdoc") {
+            el.removeAttribute(attr.name);
+          } else if (["href", "src", "action", "formaction", "xlink:href"].includes(name)) {
+            const val = attr.value.trim().replace(/[\u0000-\u001F\s]+/g, "");
+            if (/^(?:javascript|vbscript):|^data:text\/html/i.test(val) || (el.tagName === "IFRAME" && name === "src" && !/^https?:\/\//i.test(val))) {
+              el.removeAttribute(attr.name);
+            }
+          }
+        }
+      }
+      for (const a of tpl.content.querySelectorAll("a[href]")) {
+        const href = (a.getAttribute("href") || "").trim();
+        if (/^https?:\/\//i.test(href)) {
+          a.setAttribute("target", "_blank");
+          a.setAttribute("rel", "noopener noreferrer");
+        }
+      }
+      for (const img of tpl.content.querySelectorAll("img")) {
+        if (!img.hasAttribute("loading")) img.setAttribute("loading", "lazy");
+        if (!img.hasAttribute("decoding")) img.setAttribute("decoding", "async");
+      }
       for (const iframe of tpl.content.querySelectorAll("iframe[src]")) {
         const src = iframe.getAttribute("src") || "";
         const ytMatch = src.match(/^https?:\/\/(?:www\.)?(?:youtube\.com|youtube-nocookie\.com)\/embed\/([A-Za-z0-9_-]{11})/i);
-        if (!ytMatch) continue;
+        if (!ytMatch) {
+          if (!iframe.hasAttribute("loading")) iframe.setAttribute("loading", "lazy");
+          continue;
+        }
         if (location.protocol === "file:") {
           const a = document.createElement("a");
           a.href = `https://www.youtube.com/watch?v=${ytMatch[1]}`;
           a.target = "_blank";
           a.rel = "noopener noreferrer";
           a.style.cssText = "display:inline-block;position:relative;max-width:560px;width:100%;border-radius:8px;overflow:hidden;border:1px solid var(--border-color);text-decoration:none;color:#fff;";
-          a.innerHTML = `<img src="https://i.ytimg.com/vi/${ytMatch[1]}/hqdefault.jpg" alt="${escapeHtmlForTooltip(iframe.getAttribute("title") || "Watch on YouTube")}" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);font-weight:600;">Watch on YouTube</span>`;
+          a.innerHTML = `<img src="https://i.ytimg.com/vi/${ytMatch[1]}/hqdefault.jpg" alt="${escapeHtmlForTooltip(iframe.getAttribute("title") || "Watch on YouTube")}" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);font-weight:600;">Watch on YouTube</span>`;
           iframe.replaceWith(a);
         } else {
           iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+          if (!iframe.hasAttribute("loading")) iframe.setAttribute("loading", "lazy");
         }
       }
       targetEl.replaceChildren(tpl.content);
@@ -9842,6 +9926,36 @@
       return card;
     }
 
+    function applyBulkCardClick({ selector, card, key, selected, getKey, setVisual, getLastIdx, setLastIdx, shiftKey, onAfter }) {
+      const visibleCards = Array.from(document.querySelectorAll(`${selector} .result-card`)).filter((c) => c.style.display !== "none");
+      const currentIndex = visibleCards.indexOf(card);
+      const lastIdx = getLastIdx();
+      if (shiftKey && lastIdx != null && currentIndex !== -1 && currentIndex !== lastIdx) {
+        const start = Math.max(0, Math.min(lastIdx, currentIndex));
+        const end = Math.min(visibleCards.length - 1, Math.max(lastIdx, currentIndex));
+        for (let i = start; i <= end; i++) {
+          const c = visibleCards[i];
+          const k = c && getKey(c);
+          if (k) { selected.add(k); setVisual(c, true); }
+        }
+      } else if (selected.has(key)) {
+        selected.delete(key);
+        setVisual(card, false);
+        if (lastIdx === currentIndex) {
+          let nextLast = null;
+          for (let i = visibleCards.length - 1; i >= 0; i--) {
+            if (selected.has(getKey(visibleCards[i]))) { nextLast = i; break; }
+          }
+          setLastIdx(nextLast);
+        }
+      } else {
+        selected.add(key);
+        setVisual(card, true);
+        setLastIdx(currentIndex);
+      }
+      if (onAfter) onAfter();
+    }
+
     const hydrateSelectFromEvent = (e) => {
       const sel = e.target?.closest ? e.target.closest("select.version-select") : null;
       if (sel && sel._ensureAllOptions) sel._ensureAllOptions();
@@ -9880,49 +9994,31 @@
         return;
       }
       e.preventDefault();
-      const visibleCards = Array.from(document.querySelectorAll("#results-found .result-card")).filter((c) => c.style.display !== "none");
-      const currentIndex = visibleCards.indexOf(card);
-      if (e.shiftKey && window.lastClickedModIndex != null && currentIndex !== -1 && currentIndex !== window.lastClickedModIndex) {
-        const start = Math.min(window.lastClickedModIndex, currentIndex);
-        const end = Math.max(window.lastClickedModIndex, currentIndex);
-        for (let i = start; i <= end; i++) {
-          const c = visibleCards[i];
-          const pid = c.dataset.projectId;
+      applyBulkCardClick({
+        selector: "#results-found",
+        card,
+        key: projectId,
+        selected: window.selectedModsForBulk,
+        getKey: (c) => c.dataset.projectId,
+        setVisual: (c, sel) => {
           const btn = c.querySelector(".download-link");
-          if (btn && pid) {
-            window.selectedModsForBulk.add(pid);
-            btn.classList.add("selected");
-            btn.textContent = "Selected";
-          }
-        }
-      } else if (window.selectedModsForBulk.has(projectId)) {
-        window.selectedModsForBulk.delete(projectId);
-        downloadLink.classList.remove("selected");
-        downloadLink.textContent = "Select";
-        if (window.lastClickedModIndex === currentIndex) {
-          window.lastClickedModIndex = null;
-          for (let i = visibleCards.length - 1; i >= 0; i--) {
-            if (window.selectedModsForBulk.has(visibleCards[i].dataset.projectId)) {
-              window.lastClickedModIndex = i;
-              break;
-            }
-          }
-        }
-      } else {
-        window.selectedModsForBulk.add(projectId);
-        downloadLink.classList.add("selected");
-        downloadLink.textContent = "Selected";
-        window.lastClickedModIndex = currentIndex;
-      }
-      if (typeof window.updateBulkSelectionCounts === "function") window.updateBulkSelectionCounts();
+          if (!btn) return;
+          btn.classList.toggle("selected", sel);
+          btn.textContent = sel ? "Selected" : "Select";
+        },
+        getLastIdx: () => window.lastClickedModIndex,
+        setLastIdx: (idx) => { window.lastClickedModIndex = idx; },
+        shiftKey: e.shiftKey,
+        onAfter: () => { if (typeof window.updateBulkSelectionCounts === "function") window.updateBulkSelectionCounts(); },
+      });
     });
     resultsArea.addEventListener("mouseover", (e) => {
-      const btn = e.target.closest("#results-found .download-link.selected");
-      if (btn && window.isBulkActionsMode && !btn.contains(e.relatedTarget)) btn.textContent = "Deselect";
+      const btn = e.target.closest(".download-link.bulk-select-mode.selected");
+      if (btn && !btn.contains(e.relatedTarget)) btn.textContent = "Deselect";
     });
     resultsArea.addEventListener("mouseout", (e) => {
-      const btn = e.target.closest("#results-found .download-link.selected");
-      if (btn && window.isBulkActionsMode && !btn.contains(e.relatedTarget)) btn.textContent = "Selected";
+      const btn = e.target.closest(".download-link.bulk-select-mode.selected");
+      if (btn && !btn.contains(e.relatedTarget)) btn.textContent = "Selected";
     });
 
     function createWarningCard(mod) {
