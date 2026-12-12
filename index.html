@@ -709,6 +709,7 @@
       text-align: left;
       contain: layout style;
     }
+    .results-section .result-card { content-visibility: auto; contain-intrinsic-size: auto 138px; }
     .result-card-main {
       display: flex;
       gap: 1rem;
@@ -1060,6 +1061,8 @@
       background-clip: unset;
       -webkit-text-fill-color: unset;
     }
+    .description-content a, .changelog-content a { color: var(--gradient-start); text-decoration: none; }
+    .description-content a:hover, .changelog-content a:hover { text-decoration: underline; }
     .description-content video, .description-content img, .changelog-content video, .changelog-content img {
       max-width: 100%;
       height: auto;
@@ -1461,10 +1464,7 @@
     .bulk-actions-bar button.primary:hover { background-color: var(--gradient-end); border-color: var(--gradient-end); }
     .bulk-actions-bar button.danger { background-color: var(--error-color); color: white; border-color: var(--error-color); }
     .bulk-actions-bar button.danger:hover { background-color: #d32f2f; border-color: #d32f2f; }
-    #toggle-select-all-bulk-btn, #toggle-select-all-bulk-warning-btn, #toggle-select-all-bulk-failure-btn {
-      width: 96px;
-      text-align: center;
-    }
+    #toggle-select-all-bulk-btn, #toggle-select-all-bulk-warning-btn, #toggle-select-all-bulk-failure-btn { width: 96px; text-align: center; }
     .bulk-actions-bar button.undo { background-color: #2563eb; color: white; border-color: #2563eb; }
     .bulk-actions-bar button.undo:hover:not(:disabled) { background-color: #1d4ed8; border-color: #1d4ed8; }
     .bulk-actions-bar button.undo:disabled {
@@ -1590,10 +1590,9 @@
         max-width: 400px;
         gap: 1rem;
       }
-      #welcome-message h2, #welcome-message p { text-align: center; }
+      #welcome-message h2, #welcome-message p, .mod-details { text-align: center; }
       .result-card-main { flex-direction: column; align-items: center; gap: 0.5rem; }
       .mod-details, .mod-actions { width: 100%; align-items: center; }
-      .mod-details { text-align: center; }
       .mod-meta { justify-content: center; margin-top: 1rem; }
       .footer-content {
         display: grid;
@@ -1789,12 +1788,7 @@
       }
       .scroll-btn { width: 40px; height: 40px; opacity: 0.55; }
       .scroll-btn svg { width: 20px; height: 20px; }
-      body .results-actions {
-        flex-direction: column !important;
-        gap: 0.75rem !important;
-        align-items: center !important;
-        margin: 0 !important;
-      }
+      body .results-actions { flex-direction: column !important; gap: 0.75rem !important; align-items: center !important; margin: 0 !important; }
       body .download-button-group { width: 100% !important; max-width: 300px !important; }
       body .download-button-group button { width: 100% !important; font-size: 0.9rem !important; }
       #search-modal .result-card .mod-actions { grid-column: 1 / -1; display: block; width: 100%; padding-top: 0; }
@@ -1890,6 +1884,8 @@
       <symbol id="ic-pt-datapack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></symbol>
       <symbol id="ic-pt-modpack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-9"/><path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z"/><path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13"/><path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z"/></symbol>
       <symbol id="ic-pt-plugin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+      <symbol id="ic-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+      <symbol id="ic-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
     </defs>
   </svg>
 
@@ -3021,17 +3017,19 @@
       const seen = new Set();
       for (const pid of projectIdSet) {
         if (!pid) continue;
-        const cards = document.querySelectorAll(`.result-card[data-project-id="${CSS.escape(String(pid))}"]`);
+        const indexed = cardByProjectId.get(String(pid));
+        const cards = indexed && indexed.size > 0
+          ? indexed
+          : document.querySelectorAll(`.result-card[data-project-id="${CSS.escape(String(pid))}"]`);
         cards.forEach((card) => {
-          if (seen.has(card)) return;
+          if (seen.has(card) || !card.isConnected) return;
           seen.add(card);
           const parent = card.parentNode;
-          const cardIndex = parent ? Array.from(parent.children).indexOf(card) : -1;
           cardEntries.push({
             card,
             parentNode: parent,
             nextSibling: card.nextSibling,
-            cardIndex,
+            cardIndex: parent ? Array.from(parent.children).indexOf(card) : -1,
           });
         });
       }
@@ -3783,10 +3781,8 @@
     }
 
     const MODAL_ICONS = {
-      warning: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-          stroke="var(--warning-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
-      error: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-          stroke="var(--error-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`
+      warning: `<svg width="24" height="24" aria-hidden="true" style="color:var(--warning-color)"><use href="#ic-warning"/></svg>`,
+      error: `<svg width="24" height="24" aria-hidden="true" style="color:var(--error-color)"><use href="#ic-error"/></svg>`,
     };
 
     for (const [triggerId, modalEl, closeBtn, tplId] of [
@@ -4692,117 +4688,63 @@
 
       const addButton = card.querySelector(".add-mod-button");
       const mapKey = mod.project_id || mod.slug;
-
+      const BTN_STATES = {
+        "added-locked": [true, false, "Added", "Already added"],
+        remove: [false, true, "Remove", "Remove this mod from the upload and results area"],
+        add: [false, false, "Add", "Add this mod to your collection"],
+      };
       const setAddButtonState = (state) => {
-        addButton.classList.remove("remove-mode");
-        if (state === "added-locked") {
-          addButton.disabled = true;
-          addButton.textContent = "Added";
-          addButton.title = "Already added";
-        } else if (state === "remove") {
-          addButton.disabled = false;
-          addButton.classList.add("remove-mode");
-          addButton.textContent = "Remove";
-          addButton.title = "Remove this mod from the upload and results area";
-        } else {
-          addButton.disabled = false;
-          addButton.textContent = "Add";
-          addButton.title = "Add this mod to your collection";
-        }
+        const [disabled, isRemove, text, title] = BTN_STATES[state] || BTN_STATES.add;
+        addButton.disabled = disabled;
+        addButton.classList.toggle("remove-mode", isRemove);
+        addButton.textContent = text;
+        addButton.title = title;
       };
-
-      const isModAdded = () => {
-        if (!mapKey) return false;
-        if (searchedMods.has(mapKey)) return true;
-        if (mod.slug && renderedModIds.has(mod.slug)) return true;
-        if (addedModRemovers.has(String(mapKey))) return true;
-        if (mod.slug && addedModRemovers.has(String(mod.slug))) return true;
-        return false;
-      };
-
       const refreshAddedState = () => {
-        if (!mapKey) {
-          setAddButtonState("added-locked");
-          return;
-        }
-        if (!isModAdded()) {
-          setAddButtonState("add");
-          return;
-        }
-        const hasRemover =
-          searchedMods.has(mapKey) ||
-          addedModRemovers.has(String(mapKey)) ||
-          (mod.slug && addedModRemovers.has(String(mod.slug)));
-        setAddButtonState(hasRemover ? "remove" : "added-locked");
+        if (!mapKey) return setAddButtonState("added-locked");
+        const hasRemover = searchedMods.has(mapKey) || addedModRemovers.has(String(mapKey)) || (mod.slug && addedModRemovers.has(String(mod.slug)));
+        const isAdded = hasRemover || (mod.slug && renderedModIds.has(mod.slug));
+        setAddButtonState(!isAdded ? "add" : hasRemover ? "remove" : "added-locked");
       };
-
       addButton._refreshAddedState = refreshAddedState;
       refreshAddedState();
 
       addButton.addEventListener("click", (e) => {
         const btn = e.currentTarget;
         if (btn.disabled) return;
-
         const projectId = mod.project_id || mod.slug;
-
         if (!projectId) {
           showCustomAlert("Could not read a project id for this search result. Try again or report this mod.", "error");
           return;
         }
-
         if (btn.classList.contains("remove-mode")) {
-          let entry = null;
-          for (const id of [projectId, mod.slug].filter(Boolean)) {
-            const found = addedModRemovers.get(String(id));
-            if (found) { entry = found; break; }
-          }
-
+          const entry = [projectId, mod.slug].filter(Boolean).map((id) => addedModRemovers.get(String(id))).find(Boolean) || null;
           const idsForSnapshot = new Set([projectId, mod.slug, entry?.projectId, entry?.modId].filter(Boolean));
           const snapshot = captureMultiModRemovalSnapshot(idsForSnapshot);
-
           let undoSection = 'found';
           for (const id of idsForSnapshot) {
-            const existingCard = getFirstCardByProjectId(id);
-            if (existingCard) {
-              const sectionEl = existingCard.closest('.results-section');
-              if (sectionEl) {
-                if (sectionEl.id === 'results-warning') undoSection = 'warning';
-                else if (sectionEl.id === 'results-failure') undoSection = 'failure';
-                else undoSection = 'found';
-              }
-              break;
-            }
+            const secId = getFirstCardByProjectId(id)?.closest('.results-section')?.id;
+            if (secId) { undoSection = secId.replace('results-', ''); break; }
           }
-
           removeModEntryAndCard(projectId, mod.slug || null);
-
           refreshSearchModalAddedStates();
-
           pushUndoableAction({
             description: `Remove "${mod.title || projectId}"`,
             undo: () => {
               restoreMultiModRemovalSnapshot(snapshot);
-              if (typeof window.refreshExtraBulkSelectButtons === 'function') {
-                window.refreshExtraBulkSelectButtons();
-              }
+              if (typeof window.refreshExtraBulkSelectButtons === 'function') window.refreshExtraBulkSelectButtons();
             },
           }, undoSection);
           return;
         }
-
         const title = mod.title;
         const artifactType = projectTypeSelect.value || mod.project_type;
-
         if (!searchedMods.has(projectId)) {
           searchedMods.set(projectId, {
-            title: title,
-            artifactType: artifactType,
+            title, artifactType,
             loaderFilter: artifactType === "plugin" ? (modalLoaderSelect.value || null) : null,
             platformFilter: artifactType === "plugin" ? (modalPlatformSelect?.value || null) : null,
-            environmentHints: {
-              client_side: mod.client_side || "unknown",
-              server_side: mod.server_side || "unknown",
-            },
+            environmentHints: { client_side: mod.client_side || "unknown", server_side: mod.server_side || "unknown" },
           });
           const pill = createFilePill({ name: `${title} (Searched)` }, () => {
             searchedMods.delete(projectId);
@@ -5197,125 +5139,75 @@
     }
 
     async function handleJsonImport(file) {
-      let text;
-      try {
-        text = await file.text();
-      } catch (err) {
-        showCustomAlert(`Could not read ${file.name}: ${err.message || err}`, "error", "Import Failed");
-        return;
-      }
-
+      const fail = (msg) => showCustomAlert(msg, "error", "Import Failed");
       let payload;
       try {
-        payload = JSON.parse(text);
+        const text = await file.text();
+        try { payload = JSON.parse(text); } catch (err) { return fail(`${file.name} is not valid JSON: ${err.message || err}`); }
       } catch (err) {
-        showCustomAlert(`${file.name} is not valid JSON: ${err.message || err}`, "error", "Import Failed");
-        return;
+        return fail(`Could not read ${file.name}: ${err.message || err}`);
       }
-
       if (!payload || payload.source_app !== 'mcmodupdate.app') {
-        showCustomAlert(
-          `${file.name} doesn't look like an mcmodupdate.app export. Expected a JSON file with "source_app": "mcmodupdate.app".`,
-          "error",
-          "Import Failed"
-        );
-        return;
+        return fail(`${file.name} doesn't look like an mcmodupdate.app export. Expected a JSON file with "source_app": "mcmodupdate.app".`);
       }
-
       if (typeof payload.format_version === 'number' && payload.format_version > MODLIST_EXPORT_FORMAT_VERSION) {
-        const proceed = await showCustomConfirm(
+        const ok = await showCustomConfirm(
           `This file uses format_version ${payload.format_version}, but this build of the app only supports up to ${MODLIST_EXPORT_FORMAT_VERSION}. Import anyway?`,
           "Newer Modlist Format"
         );
-        if (!proceed) return;
+        if (!ok) return;
       }
 
-      const mods = Array.isArray(payload.mods) ? payload.mods : [];
       const SHA1_RE = /^[a-f0-9]{40}$/i;
-      const importable = mods.filter(m => m && m.ignored !== true && (
-        (typeof m.sha1 === 'string' && SHA1_RE.test(m.sha1)) ||
-        (typeof m.project_id === 'string' && m.project_id.length)
-      ));
-      if (importable.length === 0) {
-        showCustomAlert(
-          `${file.name} doesn't contain any mods with a sha1 or project_id. Nothing to import.`,
-          "error",
-          "Import Failed"
-        );
-        return;
-      }
+      const importable = (Array.isArray(payload.mods) ? payload.mods : []).filter((m) =>
+        m && m.ignored !== true && ((typeof m.sha1 === 'string' && SHA1_RE.test(m.sha1)) || (typeof m.project_id === 'string' && m.project_id.length))
+      );
+      if (!importable.length) return fail(`${file.name} doesn't contain any mods with a sha1 or project_id. Nothing to import.`);
 
       const fileLoader = payload.loader_label || payload.loader || 'unknown';
       const fileVersion = payload.game_version || 'unknown';
-      const exportedFor = (fileLoader === 'unknown' && fileVersion === 'unknown')
-        ? ''
-        : ` (exported for ${fileLoader} ${fileVersion})`;
-
-      const dropzoneHadContent =
-        uploadedFiles.size > 0 || mrpackMods.size > 0 || searchedMods.size > 0;
-      if (dropzoneHadContent) {
-        const proceed = await showCustomConfirm(
+      const exportedFor = (fileLoader === 'unknown' && fileVersion === 'unknown') ? '' : ` (exported for ${fileLoader} ${fileVersion})`;
+      if (uploadedFiles.size || mrpackMods.size || searchedMods.size) {
+        const ok = await showCustomConfirm(
           `Import ${importable.length} mod${importable.length === 1 ? '' : 's'} from "${file.name}"${exportedFor}? This will clear your current uploads and results, and set Loader/Version to match the export.`,
           "Replace with Imported Modlist"
         );
-        if (!proceed) return;
+        if (!ok) return;
       }
 
       clearDropzone();
       resetResults();
 
-      const seenSha1 = new Set();
-      const seenProjectIds = new Set();
-      let hashPathCount = 0;
-      let idPathCount = 0;
+      const seenSha1 = new Set(), seenProjectIds = new Set();
+      let totalImported = 0;
       const pillFrag = document.createDocumentFragment();
       for (const m of importable) {
         const title = m.name || m.filename || m.project_id || '(unnamed)';
         const artifactType = m.project_type || null;
         const sha1 = (typeof m.sha1 === 'string' && SHA1_RE.test(m.sha1)) ? m.sha1.toLowerCase() : null;
         const projectId = (typeof m.project_id === 'string' && m.project_id.length) ? m.project_id : null;
-
         if (sha1) {
-          if (seenSha1.has(sha1)) continue;
-          if (projectId && seenProjectIds.has(projectId)) continue;
+          if (seenSha1.has(sha1) || (projectId && seenProjectIds.has(projectId))) continue;
           seenSha1.add(sha1);
           if (projectId) seenProjectIds.add(projectId);
           const baseName = m.filename || title;
           const mrpackKey = `${baseName}|${sha1}`;
           if (mrpackMods.has(mrpackKey)) continue;
-          mrpackMods.set(mrpackKey, {
-            title: baseName,
-            lookupType: "hash",
-            identifier: sha1,
-            projectIdHint: projectId,
-            artifactType,
-          });
-          const pill = createFilePill({ name: `${baseName} (Imported)` }, null, mrpackKey, {
-            deferLabel: true,
-            container: pillFrag,
-          });
-          if (projectId) {
-            registerAddedModRemover(projectId, pill, "mrpack", { projectId, modId: null });
-          }
-          hashPathCount++;
+          mrpackMods.set(mrpackKey, { title: baseName, lookupType: "hash", identifier: sha1, projectIdHint: projectId, artifactType });
+          const pill = createFilePill({ name: `${baseName} (Imported)` }, null, mrpackKey, { deferLabel: true, container: pillFrag });
+          if (projectId) registerAddedModRemover(projectId, pill, "mrpack", { projectId, modId: null });
+          totalImported++;
           continue;
         }
-
         if (!projectId || seenProjectIds.has(projectId) || searchedMods.has(projectId)) continue;
         seenProjectIds.add(projectId);
-        searchedMods.set(projectId, {
-          title,
-          artifactType,
-          loaderFilter: null,
-          platformFilter: null,
-          environmentHints: null,
-        });
+        searchedMods.set(projectId, { title, artifactType, loaderFilter: null, platformFilter: null, environmentHints: null });
         const pill = createFilePill({ name: `${title} (Imported)` }, () => {
           searchedMods.delete(projectId);
           addedModRemovers.delete(String(projectId));
         }, null, { deferLabel: true, container: pillFrag });
         registerAddedModRemover(projectId, pill, "search", { projectId, modId: null });
-        idPathCount++;
+        totalImported++;
       }
       fileListContainer.appendChild(pillFrag);
 
@@ -5323,15 +5215,9 @@
       dropzone.classList.add("dropzone-expanded");
       clearAllButton.style.display = "inline-flex";
       refreshUpdateButtonLabel();
-      if (typeof refreshSearchModalAddedStates === 'function') {
-        refreshSearchModalAddedStates();
-      }
-
+      if (typeof refreshSearchModalAddedStates === 'function') refreshSearchModalAddedStates();
       const constraintsNote = applyDetectedPackConstraints(fileLoader, fileVersion);
-      const totalImported = hashPathCount + idPathCount;
-      statusMessage.textContent =
-        `Imported ${totalImported} mod${totalImported === 1 ? '' : 's'} from ${file.name}.` +
-        `${constraintsNote || (exportedFor ? ` ${exportedFor.trim()}.` : '')}`;
+      statusMessage.textContent = `Imported ${totalImported} mod${totalImported === 1 ? '' : 's'} from ${file.name}.${constraintsNote || (exportedFor ? ` ${exportedFor.trim()}.` : '')}`;
       statusMessage.classList.add("visible");
     }
 
@@ -7247,44 +7133,40 @@
 
           const latestVersion = versions[0];
 
+          const baseResult = {
+            modId: projectDetails.slug,
+            projectId: projectDetails.id,
+            hash: fileHash,
+            title: projectDetails.title,
+            author_name: author.name,
+            author_url: author.url,
+            description: projectDetails.description,
+            icon_url: projectDetails.icon_url,
+            project_url: `https://modrinth.com/project/${projectDetails.slug}`,
+            client_side: environmentSupport.client_side,
+            server_side: environmentSupport.server_side,
+            downloads: projectDetails.downloads,
+            followers: projectDetails.followers,
+            categories: projectDetails.categories,
+            project_type: artifactType,
+            installedVersion: versionDetails?.version_number || null,
+            installedVersionId: versionDetails?.id || null,
+          };
+          const isLoaderAgnostic = Boolean(artifactType && ARTIFACT_CONFIG[artifactType]?.needsLoader === false);
           const buildWarningResult = (reasonText, selectedGameVer) => {
-            const allVers = Array.isArray(versionInfo.allVersions) ? versionInfo.allVersions : [];
-            const verSet = new Set();
-            const loaderSet = new Set();
-            for (const v of allVers) {
-              if (Array.isArray(v?.game_versions)) {
-                for (const gv of v.game_versions) verSet.add(gv);
-              }
+            const verSet = new Set(), loaderSet = new Set();
+            for (const v of Array.isArray(versionInfo.allVersions) ? versionInfo.allVersions : []) {
+              if (Array.isArray(v?.game_versions)) for (const gv of v.game_versions) verSet.add(gv);
               for (const l of getEffectiveVersionLoaders(v)) loaderSet.add(l);
             }
-            const isAgnostic =
-              artifactType &&
-              ARTIFACT_CONFIG[artifactType] &&
-              ARTIFACT_CONFIG[artifactType].needsLoader === false;
             return {
+              ...baseResult,
               status: "warning",
-              modId: projectDetails.slug,
-              title: projectDetails.title,
-              projectId: projectDetails.id,
-              hash: fileHash,
-              author_name: author.name,
-              author_url: author.url,
-              description: projectDetails.description,
-              icon_url: projectDetails.icon_url,
-              project_url: `https://modrinth.com/project/${projectDetails.slug}`,
-              client_side: environmentSupport.client_side,
-              server_side: environmentSupport.server_side,
-              downloads: projectDetails.downloads,
-              followers: projectDetails.followers,
-              categories: projectDetails.categories,
-              project_type: artifactType,
               reason: reasonText,
               supportedVersions: Array.from(verSet),
               supportedLoaders: Array.from(loaderSet),
-              selectedLoader: isAgnostic ? null : (resolutionContext.selectedLoader || null),
+              selectedLoader: isLoaderAgnostic ? null : (resolutionContext.selectedLoader || null),
               selectedGameVersion: selectedGameVer,
-              installedVersion: versionDetails?.version_number || null,
-              installedVersionId: versionDetails?.id || null,
             };
           };
 
@@ -7292,37 +7174,16 @@
             const loader = resolutionContext.loaderDisplay || modLoaderSelect.value;
             const gameVersion = mcVersionSelect.value;
             const loaderName = loader ? loader.charAt(0).toUpperCase() + loader.slice(1) : '';
-            const isLoaderAgnostic =
-              artifactType &&
-              ARTIFACT_CONFIG[artifactType] &&
-              ARTIFACT_CONFIG[artifactType].needsLoader === false;
             const typeNoun = describeArtifactTypeNoun(artifactType);
-            let reason;
-
-            if (isLoaderAgnostic) {
-              const noun = typeNoun || 'compatible';
-              reason = `No ${noun} version available for MC ${gameVersion}.`;
-            } else {
-              switch (compatibilityStatus) {
-                case 'wrong-loader':
-                  reason = `Compatible with MC ${gameVersion}, but not available for ${loaderName}.`;
-                  break;
-                case 'wrong-version':
-                  reason = `Available for ${loaderName}, but no versions found for MC ${gameVersion}.`;
-                  break;
-                case 'no-versions':
-                  reason = `No versions available for MC ${gameVersion} or ${loaderName}.`;
-                  break;
-                case 'separate-versions':
-                  reason = `Has versions for both MC ${gameVersion} and ${loaderName}, but no single version supports both.`;
-                  break;
-                default: {
-                  const nounPart = typeNoun ? `${typeNoun} ` : '';
-                  reason = `No compatible ${nounPart}version found for MC ${gameVersion}${loaderName ? ` on ${loaderName}` : ''}.`;
-                }
-              }
-            }
-
+            const reasonMap = {
+              'wrong-loader': `Compatible with MC ${gameVersion}, but not available for ${loaderName}.`,
+              'wrong-version': `Available for ${loaderName}, but no versions found for MC ${gameVersion}.`,
+              'no-versions': `No versions available for MC ${gameVersion} or ${loaderName}.`,
+              'separate-versions': `Has versions for both MC ${gameVersion} and ${loaderName}, but no single version supports both.`,
+            };
+            const reason = isLoaderAgnostic
+              ? `No ${typeNoun || 'compatible'} version available for MC ${gameVersion}.`
+              : (reasonMap[compatibilityStatus] || `No compatible ${typeNoun ? `${typeNoun} ` : ''}version found for MC ${gameVersion}${loaderName ? ` on ${loaderName}` : ''}.`);
             results.push(buildWarningResult(reason, gameVersion));
             continue;
           }
@@ -7333,12 +7194,7 @@
             continue;
           }
 
-          const isUpToDate = latestVersion && isInstalledModVersion(
-            latestVersion,
-            versionDetails?.version_number || null,
-            versionDetails?.id || null
-          );
-
+          const isUpToDate = isInstalledModVersion(latestVersion, versionDetails?.version_number || null, versionDetails?.id || null);
           upsertSuccessfulDownload({
             url: primaryFile.url,
             filename: primaryFile.filename,
@@ -7348,28 +7204,14 @@
             client_side: environmentSupport.client_side,
             server_side: environmentSupport.server_side,
             projectId: projectDetails.id,
-            artifactType: artifactType,
+            artifactType,
             isMrpackFile: job.isMrpackFile === true,
           });
 
           results.push({
+            ...baseResult,
             status: "success",
-            modId: projectDetails.slug,
-            projectId: projectDetails.id,
-            hash: fileHash,
-            isUpToDate: isUpToDate,
-            categories: projectDetails.categories,
-            title: projectDetails.title,
-            author_name: author.name,
-            author_url: author.url,
-            description: projectDetails.description,
-            icon_url: projectDetails.icon_url,
-            project_url: `https://modrinth.com/project/${projectDetails.slug}`,
-            client_side: environmentSupport.client_side,
-            server_side: environmentSupport.server_side,
-            followers: projectDetails.followers,
-            downloads: projectDetails.downloads,
-            project_type: artifactType,
+            isUpToDate,
             all_versions: versions,
             dependencies: Array.isArray(latestVersion.dependencies) ? latestVersion.dependencies : [],
             targetVersion: latestVersion.version_number,
@@ -7378,8 +7220,6 @@
             gallery: projectDetails.gallery || [],
             body: projectDetails.body || "",
             links: collectProjectLinks(projectDetails),
-            installedVersion: versionDetails?.version_number || null,
-            installedVersionId: versionDetails?.id || null,
           });
         } catch (error) {
           results.push({
@@ -7419,7 +7259,7 @@
     }
 
     const PROJECT_LINK_ICON_SVGS = {
-      issues: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+      issues: spriteIcon("ic-warning", 16),
       code: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>',
       wiki: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>',
       discord: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>',
@@ -7611,14 +7451,7 @@
         return name || 'Unknown mod';
       }
 
-      const triangleSvg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-             class="warning-triangle-icon">
-          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-          <line x1="12" y1="9" x2="12" y2="13"></line>
-          <line x1="12" y1="17" x2="12.01" y2="17"></line>
-        </svg>`;
+      const triangleSvg = spriteIcon("ic-warning", 14, "warning-triangle-icon");
 
       for (const modId of conflictResults.affectedMods) {
         const card = getFirstCardByProjectId(modId);
@@ -7895,77 +7728,94 @@
       window.selectedModsForBulk = new Set();
       window.lastClickedModIndex = null;
 
+      const getVisibleCardsIn = (selector) =>
+        Array.from(document.querySelectorAll(`${selector} .result-card`)).filter((c) => c.style.display !== 'none');
+
+      function syncBulkBarState({ selector, selected, getKey, countId, selectAllBtnId, allTitle }) {
+        const visible = getVisibleCardsIn(selector);
+        const visibleKeys = new Set(visible.map(getKey).filter(Boolean));
+        selected.forEach((k) => { if (!visibleKeys.has(k)) selected.delete(k); });
+        const countEl = document.getElementById(countId);
+        if (countEl) countEl.textContent = `${selected.size} selected`;
+        const selectAllBtn = document.getElementById(selectAllBtnId);
+        if (selectAllBtn) {
+          const allSelected = visible.length > 0 && visible.every((c) => selected.has(getKey(c)));
+          selectAllBtn.textContent = allSelected ? 'Clear All' : 'Select All';
+          selectAllBtn.title = allSelected ? 'Deselect every mod currently selected' : allTitle;
+        }
+      }
+
+      function toggleSelectAllIn({ selector, selected, getKey, setVisual, onAfter }) {
+        const visible = getVisibleCardsIn(selector);
+        const allSelected = visible.length > 0 && visible.every((c) => selected.has(getKey(c)));
+        if (allSelected) {
+          selected.clear();
+          visible.forEach((c) => setVisual(c, false));
+        } else {
+          visible.forEach((c) => {
+            const key = getKey(c);
+            if (key) { selected.add(key); setVisual(c, true); }
+          });
+        }
+        onAfter(allSelected);
+      }
+
+      function removeProjectBulkSelection(keysSet, section, label, afterUndo) {
+        const removalCount = keysSet.size;
+        const snapshot = captureMultiModRemovalSnapshot(new Set(keysSet));
+        keysSet.forEach((projectId) => removeModEntryAndCard(projectId, null, { deferSync: true }));
+        keysSet.clear();
+        syncSectionCountsFromDom();
+        refreshSearchModalAddedStates();
+        if (typeof window.updateDownloadAllCount === 'function') window.updateDownloadAllCount();
+        pushUndoableAction({
+          description: `Remove ${removalCount} ${label}mod${removalCount !== 1 ? 's' : ''}`,
+          undo: () => {
+            restoreMultiModRemovalSnapshot(snapshot);
+            if (afterUndo) afterUndo();
+          },
+        }, section);
+      }
+
+      function setFoundBtnVisual(card, isSelected) {
+        const btn = card.querySelector('.download-link');
+        if (!btn) return;
+        btn.classList.toggle('selected', isSelected);
+        btn.textContent = isSelected ? 'Selected' : 'Select';
+      }
+
       function toggleBulkActionsMode() {
         window.isBulkActionsMode = !window.isBulkActionsMode;
-        const bulkModeBtn = document.getElementById('bulk-actions-mode-btn');
-        const bulkActionsBar = document.getElementById('bulk-actions-bar');
-
-        if (window.isBulkActionsMode) {
-          bulkModeBtn.classList.add('active');
-          bulkActionsBar.classList.add('show');
-          window.selectedModsForBulk.clear();
-
-          document.querySelectorAll('#results-found .download-link').forEach(btn => {
+        const on = window.isBulkActionsMode;
+        document.getElementById('bulk-actions-mode-btn')?.classList.toggle('active', on);
+        document.getElementById('bulk-actions-bar')?.classList.toggle('show', on);
+        window.selectedModsForBulk.clear();
+        if (!on) window.lastClickedModIndex = null;
+        document.querySelectorAll('#results-found .download-link').forEach((btn) => {
+          if (on) {
             btn.classList.add('bulk-select-mode');
             btn.textContent = 'Select';
             btn.setAttribute('title', 'Select this mod for bulk actions');
-          });
-
-          updateBulkSelectionCounts();
-          refreshUndoButtonState();
-        } else {
-          bulkModeBtn.classList.remove('active');
-          bulkActionsBar.classList.remove('show');
-          window.selectedModsForBulk.clear();
-          window.lastClickedModIndex = null;
-
-          document.querySelectorAll('#results-found .download-link').forEach(btn => {
+          } else {
             btn.classList.remove('bulk-select-mode', 'selected');
-            if (btn.classList.contains('ignored-state')) {
-              btn.textContent = 'Ignored';
-              btn.setAttribute('title', 'This mod is ignored');
-            } else {
-              btn.textContent = 'Download';
-              btn.setAttribute('title', 'Download this mod file');
-            }
-          });
-        }
+            const ign = btn.classList.contains('ignored-state');
+            btn.textContent = ign ? 'Ignored' : 'Download';
+            btn.setAttribute('title', ign ? 'This mod is ignored' : 'Download this mod file');
+          }
+        });
+        if (on) { updateBulkSelectionCounts(); refreshUndoButtonState(); }
       }
 
       function updateBulkSelectionCounts() {
-        const visibleCards = Array.from(document.querySelectorAll('#results-found .result-card'))
-          .filter(card => card.style.display !== 'none');
-        const visibleProjectIds = new Set(
-          visibleCards
-            .map(card => card.dataset.projectId)
-            .filter(Boolean)
-        );
-
-        window.selectedModsForBulk.forEach(projectId => {
-          if (!visibleProjectIds.has(projectId)) {
-            window.selectedModsForBulk.delete(projectId);
-          }
+        syncBulkBarState({
+          selector: '#results-found',
+          selected: window.selectedModsForBulk,
+          getKey: (c) => c.dataset.projectId,
+          countId: 'bulk-selection-count',
+          selectAllBtnId: 'toggle-select-all-bulk-btn',
+          allTitle: 'Select every visible mod in the results',
         });
-
-        const count = window.selectedModsForBulk.size;
-        const toggleSelectBtn = document.getElementById('toggle-select-all-bulk-btn');
-        const countDisplay = document.getElementById('bulk-selection-count');
-
-        if (countDisplay) {
-          countDisplay.textContent = `${count} selected`;
-        }
-
-        if (toggleSelectBtn) {
-          const allSelected = visibleCards.length > 0 && visibleCards.every(card =>
-            window.selectedModsForBulk.has(card.dataset.projectId)
-          );
-          toggleSelectBtn.textContent = allSelected ? 'Clear All' : 'Select All';
-          toggleSelectBtn.title = allSelected
-            ? 'Deselect every mod currently selected'
-            : 'Select every visible mod in the results';
-        }
       }
-
       window.updateBulkSelectionCounts = updateBulkSelectionCounts;
 
       function updateDownloadAllCount() {
@@ -7986,77 +7836,38 @@
         }
         updateFoundSectionActionVisibility();
       }
-
       window.updateDownloadAllCount = updateDownloadAllCount;
 
-      const bulkModeBtn = document.getElementById('bulk-actions-mode-btn');
-      if (bulkModeBtn) {
-        bulkModeBtn.addEventListener('click', toggleBulkActionsMode);
-      }
-
-      const toggleSelectAllBulkBtn = document.getElementById('toggle-select-all-bulk-btn');
-      if (toggleSelectAllBulkBtn) {
-        toggleSelectAllBulkBtn.addEventListener('click', () => {
-          const allCards = Array.from(document.querySelectorAll('#results-found .result-card'))
-            .filter(card => card.style.display !== 'none');
-          const allSelected = allCards.length > 0 && allCards.every(card =>
-            window.selectedModsForBulk.has(card.dataset.projectId)
-          );
-
-          if (allSelected) {
-            window.selectedModsForBulk.clear();
-            window.lastClickedModIndex = null;
-            document.querySelectorAll('#results-found .download-link.selected').forEach(btn => {
-              btn.classList.remove('selected');
-              btn.textContent = 'Select';
-            });
-          } else {
-            allCards.forEach(card => {
-              const projectId = card.dataset.projectId;
-              window.selectedModsForBulk.add(projectId);
-              const btn = card.querySelector('.download-link');
-              if (btn) {
-                btn.classList.add('selected');
-                btn.textContent = 'Selected';
-              }
-            });
-          }
-          updateBulkSelectionCounts();
+      document.getElementById('bulk-actions-mode-btn')?.addEventListener('click', toggleBulkActionsMode);
+      document.getElementById('toggle-select-all-bulk-btn')?.addEventListener('click', () => {
+        toggleSelectAllIn({
+          selector: '#results-found',
+          selected: window.selectedModsForBulk,
+          getKey: (c) => c.dataset.projectId,
+          setVisual: setFoundBtnVisual,
+          onAfter: (cleared) => { if (cleared) window.lastClickedModIndex = null; updateBulkSelectionCounts(); },
         });
-      }
+      });
 
-      const downloadSelectedBulkBtn = document.getElementById('download-selected-bulk-btn');
-      if (downloadSelectedBulkBtn) {
-        downloadSelectedBulkBtn.addEventListener('click', async () => {
-          if (window.selectedModsForBulk.size === 0) {
-            showCustomAlert('No mods selected. Please select mods to download.', 'notice');
-            return;
-          }
-
-          const downloadsToProcess = successfulDownloads.filter(dl => {
-            if (!window.selectedModsForBulk.has(dl.projectId)) return false;
-            if (dl.isMrpackFile === true) return false;
-            if (window.ignoredMods && window.ignoredMods.has(dl.projectId)) return false;
-            return true;
-          });
-
-          if (downloadsToProcess.length === 0) {
-            showCustomAlert('No downloadable files for the selected mods. They may all be ignored.', 'notice');
-            return;
-          }
-
-          const statusEl = document.querySelector('#results-found .download-status-bar');
-          await downloadFilesSequentially(downloadsToProcess, statusEl);
-        });
-      }
+      document.getElementById('download-selected-bulk-btn')?.addEventListener('click', async () => {
+        if (!window.selectedModsForBulk.size) {
+          showCustomAlert('No mods selected. Please select mods to download.', 'notice');
+          return;
+        }
+        const downloadsToProcess = getActiveModDownloads().filter((dl) => window.selectedModsForBulk.has(dl.projectId));
+        if (!downloadsToProcess.length) {
+          showCustomAlert('No downloadable files for the selected mods. They may all be ignored.', 'notice');
+          return;
+        }
+        await downloadFilesSequentially(downloadsToProcess, document.querySelector('#results-found .download-status-bar'));
+      });
 
       function applyBulkIgnoreState(shouldIgnore) {
-        if (window.selectedModsForBulk.size === 0) {
+        if (!window.selectedModsForBulk.size) {
           showCustomAlert(`No mods selected. Please select mods to ${shouldIgnore ? 'ignore' : 'unignore'}.`, 'notice');
           return;
         }
         if (!window.ignoredMods) window.ignoredMods = new Set();
-
         const setCardIgnored = (projectId, ignored) => {
           if (ignored) window.ignoredMods.add(projectId);
           else window.ignoredMods.delete(projectId);
@@ -8072,19 +7883,13 @@
             }
           }
         };
-
         const changed = [];
         window.selectedModsForBulk.forEach((projectId) => {
-          const card = getFirstCardByProjectId(projectId);
-          const dl = card?.querySelector('.download-link');
+          const dl = getFirstCardByProjectId(projectId)?.querySelector('.download-link');
           if (!dl) return;
-          const isCurrentlyIgnored = window.ignoredMods.has(projectId);
-          if (shouldIgnore ? !isCurrentlyIgnored : isCurrentlyIgnored) {
-            setCardIgnored(projectId, shouldIgnore);
-            changed.push(projectId);
-          }
+          const isIgn = window.ignoredMods.has(projectId);
+          if (shouldIgnore ? !isIgn : isIgn) { setCardIgnored(projectId, shouldIgnore); changed.push(projectId); }
         });
-
         if (typeof applyAllFiltersToSection === 'function') applyAllFiltersToSection('#results-found');
         window.selectedModsForBulk.clear();
         window.lastClickedModIndex = null;
@@ -8094,8 +7899,7 @@
         });
         updateBulkSelectionCounts();
         window.updateDownloadAllCount();
-
-        if (changed.length > 0) {
+        if (changed.length) {
           pushUndoableAction({
             description: `${shouldIgnore ? 'Ignore' : 'Unignore'} ${changed.length} mod${changed.length !== 1 ? 's' : ''}`,
             undo: () => {
@@ -8110,217 +7914,105 @@
 
       document.getElementById('ignore-selected-bulk-btn')?.addEventListener('click', () => applyBulkIgnoreState(true));
       document.getElementById('unignore-selected-bulk-btn')?.addEventListener('click', () => applyBulkIgnoreState(false));
-
-      const removeSelectedBulkBtn = document.getElementById('remove-selected-bulk-btn');
-      if (removeSelectedBulkBtn) {
-        removeSelectedBulkBtn.addEventListener('click', () => {
-          if (window.selectedModsForBulk.size === 0) {
-            showCustomAlert('No mods selected. Please select mods to remove.', 'notice');
-            return;
-          }
-
-          const removalCount = window.selectedModsForBulk.size;
-          const snapshot = captureMultiModRemovalSnapshot(window.selectedModsForBulk);
-
-          window.selectedModsForBulk.forEach((projectId) => {
-            removeModEntryAndCard(projectId, null, { deferSync: true });
-          });
-          window.selectedModsForBulk.clear();
-          window.lastClickedModIndex = null;
-          syncSectionCountsFromDom();
-          updateBulkSelectionCounts();
-          refreshSearchModalAddedStates();
-          if (typeof window.updateDownloadAllCount === "function") {
-            window.updateDownloadAllCount();
-          }
-
-          pushUndoableAction({
-            description: `Remove ${removalCount} mod${removalCount !== 1 ? 's' : ''}`,
-            undo: () => restoreMultiModRemovalSnapshot(snapshot),
-          });
-        });
-      }
+      document.getElementById('remove-selected-bulk-btn')?.addEventListener('click', () => {
+        if (!window.selectedModsForBulk.size) {
+          showCustomAlert('No mods selected. Please select mods to remove.', 'notice');
+          return;
+        }
+        window.lastClickedModIndex = null;
+        removeProjectBulkSelection(window.selectedModsForBulk, 'found', '');
+        updateBulkSelectionCounts();
+      });
 
       const undoBulkBtn = document.getElementById('undo-bulk-btn');
       if (undoBulkBtn) {
         refreshUndoButtonState();
-        undoBulkBtn.addEventListener('click', () => {
-          if (undoBulkBtn.disabled) return;
-          performUndo();
-        });
+        undoBulkBtn.addEventListener('click', () => { if (!undoBulkBtn.disabled) performUndo(); });
       }
 
       function findPillByFilename(filename) {
         if (!filename || !fileListContainer) return null;
-        const pills = fileListContainer.querySelectorAll('.file-pill');
-        for (const pill of pills) {
-          const span = pill.querySelector('span');
-          if (span && span.textContent === filename) return pill;
+        for (const pill of fileListContainer.querySelectorAll('.file-pill')) {
+          if (pill.querySelector('span')?.textContent === filename) return pill;
         }
         return null;
       }
 
       const extraBulkSections = [
-        {
-          name: 'warning',
-          label: 'incompatible',
-          sectionSelector: '#results-warning',
-          modeBtnId: 'bulk-actions-mode-warning-btn',
-          barId: 'bulk-actions-bar-warning',
-          selectAllBtnId: 'toggle-select-all-bulk-warning-btn',
-          countId: 'bulk-selection-count-warning',
-          removeBtnId: 'remove-selected-bulk-warning-btn',
-          undoBtnId: 'undo-bulk-warning-btn',
-          getCardKey: (card) => card.getAttribute('data-project-id'),
-          findCard: (key) => document.querySelector(
-            `#results-warning .result-card[data-project-id="${CSS.escape(String(key))}"]`
-          ),
-        },
-        {
-          name: 'failure',
-          label: 'not-found',
-          sectionSelector: '#results-failure',
-          modeBtnId: 'bulk-actions-mode-failure-btn',
-          barId: 'bulk-actions-bar-failure',
-          selectAllBtnId: 'toggle-select-all-bulk-failure-btn',
-          countId: 'bulk-selection-count-failure',
-          removeBtnId: 'remove-selected-bulk-failure-btn',
-          undoBtnId: 'undo-bulk-failure-btn',
-          getCardKey: (card) => card.getAttribute('data-failure-key'),
-          findCard: (key) => document.querySelector(
-            `#results-failure .result-card[data-failure-key="${CSS.escape(String(key))}"]`
-          ),
-        },
-      ];
+        ['warning', 'incompatible', 'data-project-id'],
+        ['failure', 'not-found', 'data-failure-key'],
+      ].map(([name, label, attr]) => ({
+        name, label,
+        sectionSelector: `#results-${name}`,
+        modeBtnId: `bulk-actions-mode-${name}-btn`,
+        barId: `bulk-actions-bar-${name}`,
+        selectAllBtnId: `toggle-select-all-bulk-${name}-btn`,
+        countId: `bulk-selection-count-${name}`,
+        removeBtnId: `remove-selected-bulk-${name}-btn`,
+        undoBtnId: `undo-bulk-${name}-btn`,
+        getCardKey: (card) => card.getAttribute(attr),
+        findCard: (key) => document.querySelector(`#results-${name} .result-card[${attr}="${CSS.escape(String(key))}"]`),
+      }));
 
-      const sectionBulkState = {};
-      extraBulkSections.forEach((cfg) => {
-        sectionBulkState[cfg.name] = { mode: false, selected: new Set() };
+      const sectionBulkState = Object.fromEntries(extraBulkSections.map((c) => [c.name, { mode: false, selected: new Set() }]));
+
+      const updateSectionBulkCount = (cfg) => syncBulkBarState({
+        selector: cfg.sectionSelector,
+        selected: sectionBulkState[cfg.name].selected,
+        getKey: cfg.getCardKey,
+        countId: cfg.countId,
+        selectAllBtnId: cfg.selectAllBtnId,
+        allTitle: `Select every visible ${cfg.label} mod`,
       });
-
-      function getVisibleCardsForSection(cfg) {
-        return Array.from(document.querySelectorAll(`${cfg.sectionSelector} .result-card`))
-          .filter((card) => card.style.display !== 'none');
-      }
-
-      function updateSectionBulkCount(cfg) {
-        const state = sectionBulkState[cfg.name];
-        const visible = getVisibleCardsForSection(cfg);
-        const visibleKeys = new Set(visible.map(cfg.getCardKey).filter(Boolean));
-
-        state.selected.forEach((key) => {
-          if (!visibleKeys.has(key)) state.selected.delete(key);
-        });
-
-        const countEl = document.getElementById(cfg.countId);
-        if (countEl) countEl.textContent = `${state.selected.size} selected`;
-
-        const selectAllBtn = document.getElementById(cfg.selectAllBtnId);
-        if (selectAllBtn) {
-          const allSelected = visible.length > 0 && visible.every((card) =>
-            state.selected.has(cfg.getCardKey(card))
-          );
-          selectAllBtn.textContent = allSelected ? 'Clear All' : 'Select All';
-          selectAllBtn.title = allSelected
-            ? 'Deselect every mod currently selected'
-            : `Select every visible ${cfg.label} mod`;
-        }
-      }
-
-      function injectSelectButtonIntoCard(cfg, card) {
-        if (!card || card.querySelector('.bulk-select-action')) return;
-        const main = card.querySelector('.result-card-main');
-        if (!main) return;
-        const actions = document.createElement('div');
-        actions.className = 'mod-actions bulk-select-actions';
-        const btn = document.createElement('a');
-        btn.href = '#';
-        btn.className = 'download-link bulk-select-mode bulk-select-action';
-        btn.textContent = 'Select';
-        btn.setAttribute('title', 'Select this mod for bulk actions');
-        const key = cfg.getCardKey(card);
-        if (key && sectionBulkState[cfg.name].selected.has(key)) {
-          btn.classList.add('selected');
-          btn.textContent = 'Selected';
-        }
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          toggleCardSelection(cfg, card);
-        });
-        actions.appendChild(btn);
-        main.appendChild(actions);
-      }
-
-      function injectSelectButtonsForSection(cfg) {
-        const cards = document.querySelectorAll(`${cfg.sectionSelector} .result-card`);
-        cards.forEach((card) => injectSelectButtonIntoCard(cfg, card));
-      }
-
-      function removeSelectButtonsForSection(cfg) {
-        const containers = document.querySelectorAll(
-          `${cfg.sectionSelector} .bulk-select-actions`
-        );
-        containers.forEach((el) => el.remove());
-      }
-
-      function setSectionBulkMode(cfg, enabled) {
-        const state = sectionBulkState[cfg.name];
-        state.mode = enabled;
-        const bar = document.getElementById(cfg.barId);
-        const modeBtn = document.getElementById(cfg.modeBtnId);
-
-        if (enabled) {
-          if (bar) bar.classList.add('show');
-          if (modeBtn) modeBtn.classList.add('active');
-          injectSelectButtonsForSection(cfg);
-        } else {
-          if (bar) bar.classList.remove('show');
-          if (modeBtn) modeBtn.classList.remove('active');
-          state.selected.clear();
-          removeSelectButtonsForSection(cfg);
-        }
-        updateSectionBulkCount(cfg);
-        refreshUndoButtonState();
-      }
 
       function setCardSelectionVisual(card, isSelected) {
         const btn = card.querySelector('.bulk-select-action');
         if (!btn) return;
         btn.classList.add('download-link', 'bulk-select-mode', 'bulk-select-action');
-        if (isSelected) {
-          btn.classList.add('selected');
-          btn.textContent = 'Selected';
-          btn.setAttribute('title', 'Click to deselect this mod');
-        } else {
-          btn.classList.remove('selected');
-          btn.textContent = 'Select';
-          btn.setAttribute('title', 'Select this mod for bulk actions');
-        }
+        btn.classList.toggle('selected', isSelected);
+        btn.textContent = isSelected ? 'Selected' : 'Select';
+        btn.setAttribute('title', isSelected ? 'Click to deselect this mod' : 'Select this mod for bulk actions');
       }
 
-      function toggleCardSelection(cfg, card) {
-        const key = cfg.getCardKey(card);
-        if (!key) return;
+      function injectSelectButtonsForSection(cfg) {
+        document.querySelectorAll(`${cfg.sectionSelector} .result-card`).forEach((card) => {
+          if (card.querySelector('.bulk-select-action')) return;
+          const main = card.querySelector('.result-card-main');
+          if (!main) return;
+          const actions = document.createElement('div');
+          actions.className = 'mod-actions bulk-select-actions';
+          const btn = document.createElement('a');
+          btn.href = '#';
+          btn.className = 'download-link bulk-select-mode bulk-select-action';
+          actions.appendChild(btn);
+          main.appendChild(actions);
+          const key = cfg.getCardKey(card);
+          setCardSelectionVisual(card, Boolean(key && sectionBulkState[cfg.name].selected.has(key)));
+        });
+      }
+
+      const removeSelectButtonsForSection = (cfg) =>
+        document.querySelectorAll(`${cfg.sectionSelector} .bulk-select-actions`).forEach((el) => el.remove());
+
+      function setSectionBulkMode(cfg, enabled) {
         const state = sectionBulkState[cfg.name];
-        if (state.selected.has(key)) {
-          state.selected.delete(key);
-          setCardSelectionVisual(card, false);
-        } else {
-          state.selected.add(key);
-          setCardSelectionVisual(card, true);
-        }
+        state.mode = enabled;
+        document.getElementById(cfg.barId)?.classList.toggle('show', enabled);
+        document.getElementById(cfg.modeBtnId)?.classList.toggle('active', enabled);
+        if (enabled) injectSelectButtonsForSection(cfg);
+        else { state.selected.clear(); removeSelectButtonsForSection(cfg); }
         updateSectionBulkCount(cfg);
+        refreshUndoButtonState();
       }
 
       window.refreshExtraBulkSelectButtons = function () {
         extraBulkSections.forEach((cfg) => {
           if (sectionBulkState[cfg.name].mode) {
             injectSelectButtonsForSection(cfg);
-            const state = sectionBulkState[cfg.name];
+            const sel = sectionBulkState[cfg.name].selected;
             document.querySelectorAll(`${cfg.sectionSelector} .result-card`).forEach((card) => {
               const key = cfg.getCardKey(card);
-              setCardSelectionVisual(card, key && state.selected.has(key));
+              setCardSelectionVisual(card, Boolean(key && sel.has(key)));
             });
           } else {
             removeSelectButtonsForSection(cfg);
@@ -8330,168 +8022,102 @@
       };
 
       extraBulkSections.forEach((cfg) => {
-        const modeBtn = document.getElementById(cfg.modeBtnId);
-        const selectAllBtn = document.getElementById(cfg.selectAllBtnId);
-        const removeBtn = document.getElementById(cfg.removeBtnId);
-        const undoBtn = document.getElementById(cfg.undoBtnId);
+        // Delegated click for injected .bulk-select-action buttons (0 per-card listeners!)
+        document.querySelector(cfg.sectionSelector)?.addEventListener('click', (e) => {
+          const btn = e.target.closest('.bulk-select-action');
+          if (!btn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const card = btn.closest('.result-card');
+          const key = card && cfg.getCardKey(card);
+          if (!key) return;
+          const state = sectionBulkState[cfg.name];
+          const next = !state.selected.has(key);
+          if (next) state.selected.add(key);
+          else state.selected.delete(key);
+          setCardSelectionVisual(card, next);
+          updateSectionBulkCount(cfg);
+        });
 
-        if (modeBtn) {
-          modeBtn.addEventListener('click', () => {
-            setSectionBulkMode(cfg, !sectionBulkState[cfg.name].mode);
+        document.getElementById(cfg.modeBtnId)?.addEventListener('click', () => {
+          setSectionBulkMode(cfg, !sectionBulkState[cfg.name].mode);
+        });
+
+        document.getElementById(cfg.selectAllBtnId)?.addEventListener('click', () => {
+          toggleSelectAllIn({
+            selector: cfg.sectionSelector,
+            selected: sectionBulkState[cfg.name].selected,
+            getKey: cfg.getCardKey,
+            setVisual: setCardSelectionVisual,
+            onAfter: () => updateSectionBulkCount(cfg),
           });
-        }
+        });
 
-        if (selectAllBtn) {
-          selectAllBtn.addEventListener('click', () => {
-            const state = sectionBulkState[cfg.name];
-            const visible = getVisibleCardsForSection(cfg);
-            const allSelected = visible.length > 0 && visible.every((card) =>
-              state.selected.has(cfg.getCardKey(card))
-            );
-            if (allSelected) {
-              state.selected.clear();
-              visible.forEach((card) => setCardSelectionVisual(card, false));
-            } else {
-              visible.forEach((card) => {
-                const key = cfg.getCardKey(card);
-                if (key) {
-                  state.selected.add(key);
-                  setCardSelectionVisual(card, true);
-                }
-              });
-            }
+        document.getElementById(cfg.removeBtnId)?.addEventListener('click', () => {
+          const state = sectionBulkState[cfg.name];
+          if (!state.selected.size) {
+            showCustomAlert(`No mods selected. Please select ${cfg.label} mods to remove.`, 'notice');
+            return;
+          }
+          const removalCount = state.selected.size;
+          if (cfg.name === 'warning') {
+            removeProjectBulkSelection(state.selected, 'warning', 'incompatible ', () => {
+              if (typeof window.refreshExtraBulkSelectButtons === 'function') window.refreshExtraBulkSelectButtons();
+            });
             updateSectionBulkCount(cfg);
-          });
-        }
-
-        if (removeBtn) {
-          removeBtn.addEventListener('click', () => {
-            const state = sectionBulkState[cfg.name];
-            if (state.selected.size === 0) {
-              showCustomAlert(`No mods selected. Please select ${cfg.label} mods to remove.`, 'notice');
-              return;
-            }
-
-            const removalCount = state.selected.size;
-            const selectedKeys = Array.from(state.selected);
-
-            if (cfg.name === 'warning') {
-              const snapshot = captureMultiModRemovalSnapshot(new Set(selectedKeys));
-
-              selectedKeys.forEach((projectId) => {
-                removeModEntryAndCard(projectId, null, { deferSync: true });
-              });
-
-              state.selected.clear();
-              syncSectionCountsFromDom();
-              updateSectionBulkCount(cfg);
-              refreshSearchModalAddedStates();
-              if (typeof window.updateDownloadAllCount === 'function') {
-                window.updateDownloadAllCount();
+          } else {
+            const cardSnapshots = [];
+            const filenames = new Set();
+            Array.from(state.selected).forEach((filename) => {
+              const card = cfg.findCard(filename);
+              if (!card) return;
+              const parent = card.parentNode;
+              cardSnapshots.push({ card, parentNode: parent, nextSibling: card.nextSibling, cardIndex: parent ? Array.from(parent.children).indexOf(card) : -1, filename });
+              filenames.add(filename);
+            });
+            const uploadSnapshots = [];
+            const pillsToRemove = [];
+            filenames.forEach((filename) => {
+              const pill = findPillByFilename(filename);
+              if (!pill) return;
+              const snap = { pillIndex: Array.from(fileListContainer.children).indexOf(pill), kind: 'dependency' };
+              for (const [key, file] of uploadedFiles) {
+                if (pillByUploadKey.get(key) === pill) { Object.assign(snap, { kind: 'upload', uploadKey: key, file }); break; }
               }
-
-              pushUndoableAction({
-                description: `Remove ${removalCount} incompatible mod${removalCount !== 1 ? 's' : ''}`,
-                undo: () => {
-                  restoreMultiModRemovalSnapshot(snapshot);
-                  if (typeof window.refreshExtraBulkSelectButtons === 'function') {
-                    window.refreshExtraBulkSelectButtons();
-                  }
-                },
-              }, 'warning');
-            } else {
-              const cardSnapshots = [];
-              const filenamesForUploadSnap = new Set();
-
-              selectedKeys.forEach((filename) => {
-                const card = cfg.findCard(filename);
-                if (!card) return;
-                const parent = card.parentNode;
-                const cardIndex = parent ? Array.from(parent.children).indexOf(card) : -1;
-                cardSnapshots.push({
-                  card,
-                  parentNode: parent,
-                  nextSibling: card.nextSibling,
-                  cardIndex,
-                  filename,
-                });
-                filenamesForUploadSnap.add(filename);
-              });
-
-              const uploadSnapshots = [];
-              filenamesForUploadSnap.forEach((filename) => {
-                const pill = findPillByFilename(filename);
-                if (!pill) return;
-                const pillIndex = Array.from(fileListContainer.children).indexOf(pill);
-                const snap = { pillIndex, kind: 'dependency' };
-                for (const [key, file] of uploadedFiles) {
-                  if (pillByUploadKey.get(key) === pill) {
-                    snap.kind = 'upload';
-                    snap.uploadKey = key;
-                    snap.file = file;
-                    break;
-                  }
+              if (snap.kind === 'dependency') {
+                for (const [key, info] of mrpackMods) {
+                  if (pillByMrpackKey.get(key) === pill) { Object.assign(snap, { kind: 'mrpack', mrpackKey: key, mrpackInfo: info }); break; }
                 }
-                if (snap.kind === 'dependency') {
-                  for (const [key, info] of mrpackMods) {
-                    if (pillByMrpackKey.get(key) === pill) {
-                      snap.kind = 'mrpack';
-                      snap.mrpackKey = key;
-                      snap.mrpackInfo = info;
-                      break;
-                    }
-                  }
-                }
-                uploadSnapshots.push(snap);
-              });
-
-              filenamesForUploadSnap.forEach((filename) => {
-                const pill = findPillByFilename(filename);
-                if (pill) {
-                  const xBtn = pill.querySelector('.file-pill-remove');
-                  if (xBtn && typeof xBtn.click === 'function') {
-                    xBtn.click();
-                  } else {
-                    pill.remove();
-                  }
-                }
-              });
-              cardSnapshots.forEach((entry) => entry.card.remove());
-
-              state.selected.clear();
-              syncSectionCountsFromDom();
-              updateSectionBulkCount(cfg);
-              if (typeof window.updateDownloadAllCount === 'function') {
-                window.updateDownloadAllCount();
               }
+              uploadSnapshots.push(snap);
+              pillsToRemove.push(pill);
+            });
+            pillsToRemove.forEach((pill) => {
+              const xBtn = pill.querySelector('.file-pill-remove');
+              if (xBtn?.click) xBtn.click();
+              else pill.remove();
+            });
+            cardSnapshots.forEach((entry) => entry.card.remove());
+            state.selected.clear();
+            syncSectionCountsFromDom();
+            updateSectionBulkCount(cfg);
+            if (typeof window.updateDownloadAllCount === 'function') window.updateDownloadAllCount();
+            pushUndoableAction({
+              description: `Remove ${removalCount} not-found mod${removalCount !== 1 ? 's' : ''}`,
+              undo: () => {
+                if (uploadSnapshots.length) restoreUploadAreaSnapshot(uploadSnapshots);
+                reinsertCardsByIndex(cardSnapshots);
+                syncSectionCountsFromDom();
+                if (typeof window.updateDownloadAllCount === 'function') window.updateDownloadAllCount();
+                if (typeof window.refreshExtraBulkSelectButtons === 'function') window.refreshExtraBulkSelectButtons();
+                updateSectionBulkCount(cfg);
+              },
+            }, 'failure');
+          }
+        });
 
-              pushUndoableAction({
-                description: `Remove ${removalCount} not-found mod${removalCount !== 1 ? 's' : ''}`,
-                undo: () => {
-                  if (uploadSnapshots.length > 0) {
-                    restoreUploadAreaSnapshot(uploadSnapshots);
-                  }
-                  reinsertCardsByIndex(cardSnapshots);
-                  syncSectionCountsFromDom();
-                  if (typeof window.updateDownloadAllCount === 'function') {
-                    window.updateDownloadAllCount();
-                  }
-                  if (typeof window.refreshExtraBulkSelectButtons === 'function') {
-                    window.refreshExtraBulkSelectButtons();
-                  }
-                  updateSectionBulkCount(cfg);
-                },
-              }, 'failure');
-            }
-          });
-        }
-
-        if (undoBtn) {
-          undoBtn.addEventListener('click', () => {
-            if (undoBtn.disabled) return;
-            performUndo(cfg.name);
-          });
-        }
+        const undoBtn = document.getElementById(cfg.undoBtnId);
+        undoBtn?.addEventListener('click', () => { if (!undoBtn.disabled) performUndo(cfg.name); });
       });
 
       window.updateExtraBulkSelectionCounts = function () {
@@ -8808,7 +8434,6 @@
         conflict_status: (c) => [extractConflictStatus(c)],
         ignore_status: (c) => [extractIgnoreStatus(c)],
       };
-      const extractFilterValuesForType = (card, type) => (FILTER_EXTRACTORS[type] ? FILTER_EXTRACTORS[type](card) : []);
 
       function applyAllFiltersToSection(sectionSelector) {
         const state = sectionState[sectionSelector];
@@ -8816,16 +8441,19 @@
         if (!section) return;
         const cards = section.querySelectorAll('.result-card');
         const term = (state.searchTerm || '').toLowerCase();
-        const hasFilters = state.filters.size > 0;
-        const hasActiveFilter = hasFilters || Boolean(term);
+        const activeFilters = state.filters.size > 0
+          ? Array.from(state.filters, ([type, valueSet]) => [FILTER_EXTRACTORS[type], valueSet])
+          : null;
+        const hasActiveFilter = Boolean(activeFilters || term);
         let visibleCount = 0;
 
         for (let i = 0; i < cards.length; i++) {
           const card = cards[i];
           let visible = true;
-          if (hasFilters) {
-            for (const [type, valueSet] of state.filters) {
-              const cardValues = extractFilterValuesForType(card, type);
+          if (activeFilters) {
+            for (let f = 0; f < activeFilters.length; f++) {
+              const [extractor, valueSet] = activeFilters[f];
+              const cardValues = extractor ? extractor(card) : [];
               let matched = false;
               for (let j = 0; j < cardValues.length; j++) {
                 if (valueSet.has(cardValues[j])) { matched = true; break; }
@@ -8836,8 +8464,7 @@
           if (visible && term) {
             let titleLower = card.dataset.titleLower;
             if (titleLower === undefined) {
-              const titleEl = card.querySelector('.mod-title a');
-              titleLower = titleEl ? titleEl.textContent.toLowerCase() : '';
+              titleLower = card.querySelector('.mod-title a')?.textContent.toLowerCase() || '';
               card.dataset.titleLower = titleLower;
             }
             if (!titleLower.includes(term)) visible = false;
@@ -8847,14 +8474,11 @@
           if (card.style.display !== nextDisplay) card.style.display = nextDisplay;
         }
 
-        if (sectionSelector === "#results-found") {
-          updateSectionHeader("found", sectionCounts.found || cards.length, hasActiveFilter ? visibleCount : null);
-          updateFoundSectionActionVisibility();
-        } else if (sectionSelector === "#results-warning") {
-          updateWarningSectionFilterVisibility();
-        } else if (sectionSelector === "#results-failure") {
-          updateFailureSectionFilterVisibility();
+        const slug = sectionSelector.slice('#results-'.length);
+        if (slug === 'found') {
+          updateSectionHeader('found', sectionCounts.found || cards.length, hasActiveFilter ? visibleCount : null);
         }
+        updateSectionFilterVisibility(slug);
         if (typeof window.updateExtraBulkSelectionCounts === 'function') {
           window.updateExtraBulkSelectionCounts();
         }
@@ -9792,6 +9416,30 @@
       return String(cat || "").trim().toLowerCase();
     }
 
+    function applyMarkdownHtml(targetEl, rawHtml) {
+      const tpl = document.createElement("template");
+      tpl.innerHTML = rawHtml;
+      for (const iframe of tpl.content.querySelectorAll("iframe[src]")) {
+        const src = iframe.getAttribute("src") || "";
+        const ytMatch = src.match(/^https?:\/\/(?:www\.)?(?:youtube\.com|youtube-nocookie\.com)\/embed\/([A-Za-z0-9_-]{11})/i);
+        if (!ytMatch) continue;
+        if (location.protocol === "file:") {
+          const a = document.createElement("a");
+          a.href = `https://www.youtube.com/watch?v=${ytMatch[1]}`;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.style.cssText = "display:inline-block;position:relative;max-width:560px;width:100%;border-radius:8px;overflow:hidden;border:1px solid var(--border-color);text-decoration:none;color:#fff;";
+          a.innerHTML = `<img src="https://i.ytimg.com/vi/${ytMatch[1]}/hqdefault.jpg" alt="${escapeHtmlForTooltip(iframe.getAttribute("title") || "Watch on YouTube")}" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);font-weight:600;">Watch on YouTube</span>`;
+          iframe.replaceWith(a);
+        } else {
+          iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+        }
+      }
+      targetEl.replaceChildren(tpl.content);
+    }
+
+    const cardHandlers = new WeakMap();
+
     function createSuccessCard(mod) {
       const card = document.createElement("div");
       let cardClasses = "result-card";
@@ -9916,6 +9564,7 @@
       function ensureAllVersionOptions() {
         if (versionOptionsHydrated || !versionSelect) return;
         versionOptionsHydrated = true;
+        versionSelect._ensureAllOptions = null;
         const frag = document.createDocumentFragment();
         for (let i = 1; i < versionList.length; i++) {
           const v = versionList[i];
@@ -9928,10 +9577,6 @@
       }
       if (versionSelect && !versionOptionsHydrated) {
         versionSelect._ensureAllOptions = ensureAllVersionOptions;
-        versionSelect.addEventListener("pointerdown", ensureAllVersionOptions, { once: true });
-        versionSelect.addEventListener("mousedown", ensureAllVersionOptions, { once: true });
-        versionSelect.addEventListener("focus", ensureAllVersionOptions, { once: true });
-        versionSelect.addEventListener("keydown", ensureAllVersionOptions, { once: true });
       }
       const downloadLink = card.querySelector(".download-link");
       const dateSpan = card.querySelector(".mod-meta-date");
@@ -9957,7 +9602,7 @@
       let changelogRenderSeq = 0;
       function renderMarkdownSafe(targetEl, markdownText) {
         if (window.marked?.parse) {
-          targetEl.innerHTML = window.marked.parse(markdownText);
+          applyMarkdownHtml(targetEl, window.marked.parse(markdownText));
           return;
         }
         targetEl.innerHTML = `<p style="color: var(--secondary-text); margin: 0;">Loading...</p>`;
@@ -9965,7 +9610,7 @@
         ensureMarked()
           .then((markedLib) => {
             if (seq !== changelogRenderSeq && targetEl === changelogContent) return;
-            targetEl.innerHTML = markedLib.parse(markdownText);
+            applyMarkdownHtml(targetEl, markedLib.parse(markdownText));
           })
           .catch(() => {
             const pre = document.createElement("pre");
@@ -10094,8 +9739,6 @@
         }
       }
 
-      versionSelect.addEventListener("change", () => updateDynamicContent(true));
-
       function ensureGalleryContent() {
         if (galleryContent.innerHTML !== "") return;
         if (mod.gallery && mod.gallery.length > 0) {
@@ -10172,10 +9815,10 @@
         { toggle: linksToggle, content: linksContent, ensure: ensureLinksContent },
       ].filter((p) => p.toggle && p.content);
 
-      const togglesRow = card.querySelector(".mod-meta-toggles");
-      if (togglesRow) {
-        togglesRow.addEventListener("click", (e) => {
-          const panel = cardPanels.find((p) => p.toggle === e.target || p.toggle.contains(e.target));
+      cardHandlers.set(card, {
+        onVersionChange: () => updateDynamicContent(true),
+        onToggleClick: (target) => {
+          const panel = cardPanels.find((p) => p.toggle === target || p.toggle.contains(target));
           if (!panel) return;
           const opening = !panel.content.classList.contains("visible");
           if (opening) {
@@ -10188,28 +9831,50 @@
           }
           panel.content.classList.toggle("visible", opening);
           panel.toggle.classList.toggle("active", opening);
-        });
-      }
-
-      galleryContent.addEventListener("click", (e) => {
-        if (e.target.tagName === "IMG") {
-          const clickedIndex = Number(e.target.dataset.galleryIndex);
-          const startIndex = Number.isInteger(clickedIndex) ? clickedIndex : 0;
-          openGalleryLightbox(normalizedGalleryImages, startIndex);
-        }
+        },
+        onGalleryImgClick: (imgEl) => {
+          const idx = Number(imgEl.dataset.galleryIndex);
+          openGalleryLightbox(normalizedGalleryImages, Number.isInteger(idx) ? idx : 0);
+        },
       });
 
       updateDynamicContent(false);
-
       return card;
     }
 
+    const hydrateSelectFromEvent = (e) => {
+      const sel = e.target?.closest ? e.target.closest("select.version-select") : null;
+      if (sel && sel._ensureAllOptions) sel._ensureAllOptions();
+    };
+    resultsArea.addEventListener("pointerdown", hydrateSelectFromEvent);
+    resultsArea.addEventListener("mousedown", hydrateSelectFromEvent);
+    resultsArea.addEventListener("keydown", hydrateSelectFromEvent);
+    resultsArea.addEventListener("focus", hydrateSelectFromEvent, true);
+    resultsArea.addEventListener("change", (e) => {
+      if (!e.target?.classList?.contains("version-select")) return;
+      const card = e.target.closest(".result-card");
+      if (card) cardHandlers.get(card)?.onVersionChange?.();
+    });
     resultsArea.addEventListener("click", (e) => {
+      const card = e.target.closest(".result-card");
+      if (!card) return;
+      const handlers = cardHandlers.get(card);
+      if (handlers?.onToggleClick && e.target.closest(".mod-meta-toggles")) {
+        handlers.onToggleClick(e.target);
+        return;
+      }
+      if (handlers?.onGalleryImgClick && e.target.tagName === "IMG" && e.target.closest(".gallery-content")) {
+        handlers.onGalleryImgClick(e.target);
+        return;
+      }
+      if (handlers?.onReasonToggle && e.target.closest(".changelog-toggle")) {
+        handlers.onReasonToggle();
+        return;
+      }
       const downloadLink = e.target.closest("#results-found .download-link");
       if (!downloadLink) return;
-      const card = downloadLink.closest(".result-card");
-      const projectId = downloadLink.dataset.projectId || card?.dataset.projectId;
-      if (!projectId || !card) return;
+      const projectId = downloadLink.dataset.projectId || card.dataset.projectId;
+      if (!projectId) return;
       if (!window.isBulkActionsMode) {
         window.handleDownloadOrIgnore(e, projectId);
         return;
@@ -10402,11 +10067,13 @@
     }
   }
 
-  reasonToggle.addEventListener("click", () => {
-    const opening = !reasonContent.classList.contains("visible");
-    if (opening) ensureReasonContent();
-    reasonContent.classList.toggle("visible", opening);
-    reasonToggle.classList.toggle("active", opening);
+  cardHandlers.set(card, {
+    onReasonToggle: () => {
+      const opening = !reasonContent.classList.contains("visible");
+      if (opening) ensureReasonContent();
+      reasonContent.classList.toggle("visible", opening);
+      reasonToggle.classList.toggle("active", opening);
+    },
   });
 
   return card;
