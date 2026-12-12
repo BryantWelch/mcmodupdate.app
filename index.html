@@ -711,7 +711,7 @@
       text-align: left;
       contain: layout style;
     }
-    .results-section .result-card { content-visibility: auto; contain-intrinsic-size: auto 138px; }
+    .results-section .result-card { content-visibility: auto; contain-intrinsic-size: auto 152px; }
     .result-card-main {
       display: flex;
       gap: 1rem;
@@ -816,27 +816,34 @@
     .conflict-tooltip-container, .dependency-chain-tooltip-container, .cache-indicator-container, .project-type-icon-container, .up-to-date-icon-container {
       margin-left: 0.5rem;
     }
-    .category-tooltip, .meta-tooltip, .dependency-tooltip, .conflict-tooltip, .dependency-chain-tooltip, .cache-tooltip, .project-type-tooltip, .up-to-date-tooltip {
+    .category-tooltip, .meta-tooltip, .dependency-tooltip, .conflict-tooltip, .dependency-chain-tooltip, .cache-tooltip, .project-type-tooltip, .up-to-date-tooltip { display: none; }
+    #floating-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 3000;
+      pointer-events: none;
       visibility: hidden;
       opacity: 0;
-      transition: opacity 0.2s ease;
-      position: absolute;
-      bottom: 125%;
-      left: 50%;
-      transform: translateX(-50%);
+      transition: opacity 0.15s ease;
       background-color: var(--card-bg);
       color: var(--primary-text);
       border: 1px solid var(--border-color);
       border-radius: 6px;
       padding: 0.5rem 0.75rem;
-      z-index: 10;
-      white-space: nowrap;
       font-size: 0.85rem;
+      white-space: nowrap;
+      max-width: min(400px, calc(100vw - 16px));
+      box-sizing: border-box;
+      text-align: center;
     }
-    .category-tooltip-container:hover .category-tooltip, .meta-tooltip-container:hover .meta-tooltip, .dependency-tooltip-container:hover .dependency-tooltip, .conflict-tooltip-container:hover .conflict-tooltip, .dependency-chain-tooltip-container:hover .dependency-chain-tooltip, .cache-indicator-container:hover .cache-tooltip, .project-type-icon-container:hover .project-type-tooltip, .up-to-date-icon-container:hover .up-to-date-tooltip {
-      visibility: visible;
-      opacity: 1;
-    }
+    #floating-tooltip.visible { visibility: visible; opacity: 1; }
+    #floating-tooltip.title-tooltip { font-weight: bold; }
+    #floating-tooltip.align-left { text-align: left; }
+    #floating-tooltip.wrap { white-space: normal; }
+    #floating-tooltip .dep-chain-line { display: block; }
+    #floating-tooltip .dep-chain-line + .dep-chain-line { margin-top: 0.15rem; }
+    #floating-tooltip .dep-chain-optional { color: var(--secondary-text); }
     .changelog-toggle { cursor: pointer; text-decoration: underline; }
     .changelog-toggle:hover { color: var(--gradient-start); }
     .warning .changelog-toggle:hover, .warning .changelog-toggle.active { color: var(--warning-color); }
@@ -1512,20 +1519,20 @@
     }
     .dependency-tag { cursor: help; display: inline-flex; align-items: center; }
     .puzzle-dependency-icon, .project-type-icon, .up-to-date-icon {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
       vertical-align: middle;
+      line-height: 0;
       color: var(--secondary-text);
       cursor: help;
     }
+    .conflict-icon { display: inline-flex; align-items: center; line-height: 0; }
     .puzzle-dependency-icon { margin-right: 2px; }
     .dependency-chain-icon, .cache-icon { color: var(--secondary-text); cursor: help; transition: color 0.2s ease; }
     .puzzle-dependency-icon:hover, .dependency-chain-icon:hover, .cache-icon:hover, .project-type-icon:hover, .up-to-date-icon:hover {
       color: var(--primary-text);
     }
     .warning-triangle-icon { display: inline-block; vertical-align: middle; margin-right: 0.25rem; cursor: help; }
-    .conflict-tooltip { max-width: 400px; }
-    .dependency-chain-tooltip { text-align: left; }
-    .cache-tooltip { text-align: center; }
     .conflict-icon.severity-breaks .warning-triangle-icon { stroke: var(--error-color); }
     .conflict-icon.severity-conflicts .warning-triangle-icon { stroke: var(--warning-color); }
     .conflicts-toggle.severity-breaks:hover, .conflicts-toggle.severity-breaks.active { color: var(--error-color); }
@@ -1572,11 +1579,6 @@
     .conflict-severity-pill.severity-breaks { background-color: var(--error-color); }
     .conflict-severity-pill.severity-conflicts { background-color: var(--warning-color); color: #000; }
     .conflict-sentence code { background-color: rgba(255, 255, 255, 0.08); padding: 0.05rem 0.3rem; border-radius: 3px; font-size: 0.85em; }
-    .dependency-chain-tooltip .dep-chain-line { display: block; }
-    .dependency-chain-tooltip .dep-chain-line + .dep-chain-line { margin-top: 0.15rem; }
-    .dependency-chain-tooltip .dep-chain-optional { color: var(--secondary-text); }
-    .result-card.search .project-type-tooltip { z-index: 1001; }
-    .result-card.search:first-child .project-type-tooltip { bottom: auto; top: 50%; left: 125%; transform: translateY(-50%); }
     @media (max-width: 700px) {
       .main-container { padding: 0 1rem; box-sizing: border-box; }
       .search-box { width: 150px; }
@@ -2647,7 +2649,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 15000);
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
     }
 
     function buildModpackManifest(downloads, { name = "temp", version = "1.0.0", versionId = "temp" } = {}) {
@@ -2676,28 +2678,73 @@
       };
     }
 
+    let isSequentialDownloadRunning = false;
     async function downloadFilesSequentially(downloadsToProcess, statusEl) {
+      if (!Array.isArray(downloadsToProcess) || downloadsToProcess.length === 0) return;
+      if (isSequentialDownloadRunning) {
+        showCustomAlert("A download is already in progress. Please wait for it to finish.", "notice");
+        return;
+      }
+      isSequentialDownloadRunning = true;
+      const total = downloadsToProcess.length;
       if (statusEl) {
-        statusEl.textContent = `Downloading ${downloadsToProcess.length} file${downloadsToProcess.length !== 1 ? 's' : ''}...`;
+        statusEl.textContent = `Downloading ${total} file${total !== 1 ? 's' : ''}...`;
         statusEl.classList.remove('success', 'error');
       }
-      for (let i = 0; i < downloadsToProcess.length; i++) {
-        const dl = downloadsToProcess[i];
-        const link = document.createElement('a');
-        link.href = dl.url;
-        link.setAttribute('download', dl.filename);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        if (statusEl) {
-          statusEl.textContent = `Downloading ${i + 1} / ${downloadsToProcess.length}...`;
+
+      const PREFETCH = 3;
+      const inflight = new Map();
+      const startFetch = (idx) => {
+        if (idx >= total || inflight.has(idx)) return;
+        const dl = downloadsToProcess[idx];
+        inflight.set(
+          idx,
+          fetchBlobWithRetry(dl.url)
+            .then((blob) => ({ ok: true, blob }))
+            .catch((error) => ({ ok: false, error }))
+        );
+      };
+
+      let succeeded = 0;
+      let failed = 0;
+      try {
+        for (let p = 0; p < Math.min(PREFETCH, total); p++) startFetch(p);
+
+        for (let i = 0; i < total; i++) {
+          const dl = downloadsToProcess[i];
+          const res = await inflight.get(i);
+          inflight.delete(i);
+          startFetch(i + PREFETCH);
+
+          if (res?.ok && res.blob) {
+            triggerBlobDownload(res.blob, dl.filename);
+            succeeded++;
+          } else {
+            failed++;
+            console.warn(`Failed to download ${dl.filename}:`, res?.error);
+          }
+
+          if (statusEl) {
+            statusEl.textContent = `Downloading ${i + 1} / ${total}...`;
+          }
+          if (i < total - 1) {
+            await new Promise((resolve) => setTimeout(resolve, 250));
+          }
         }
-        await new Promise((resolve) => setTimeout(resolve, 300));
-      }
-      if (statusEl) {
-        statusEl.textContent = `✓ Downloaded ${downloadsToProcess.length} file${downloadsToProcess.length !== 1 ? 's' : ''}`;
-        statusEl.classList.remove('error');
-        statusEl.classList.add('success');
+
+        if (statusEl) {
+          if (failed > 0) {
+            statusEl.textContent = `Downloaded ${succeeded} / ${total} file${total !== 1 ? 's' : ''} (${failed} failed)`;
+            statusEl.classList.toggle('success', succeeded > 0);
+            statusEl.classList.toggle('error', succeeded === 0);
+          } else {
+            statusEl.textContent = `✓ Downloaded ${succeeded} file${succeeded !== 1 ? 's' : ''}`;
+            statusEl.classList.remove('error');
+            statusEl.classList.add('success');
+          }
+        }
+      } finally {
+        isSequentialDownloadRunning = false;
       }
     }
 
@@ -4001,10 +4048,9 @@
     });
 
     scrollToBottomBtn.addEventListener("click", () => {
-      window.scrollTo({
-        top: document.documentElement.scrollHeight,
-        behavior: "smooth",
-      });
+      const footer = document.querySelector("footer");
+      if (footer) footer.scrollIntoView({ behavior: "smooth", block: "end" });
+      else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
     });
 
     window.addEventListener("scroll", scheduleScrollButtonsUpdate, { passive: true });
@@ -6166,6 +6212,7 @@
     }
 
     let rateLimitGate = null;
+    let rateLimitCooldownUntil = 0;
     const RATE_LIMIT_WAIT_CAP_SEC = 120;
     const TRANSIENT_HTTP_STATUSES = new Set([500, 502, 503, 504]);
 
@@ -6241,6 +6288,11 @@
 
       let lastNetworkError = null;
       for (let i = 0; i < retries; i++) {
+        if (rateLimitGate) await rateLimitGate;
+        const cooldownMs = rateLimitCooldownUntil - Date.now();
+        if (cooldownMs > 0) {
+          await awaitSharedRateLimitGate(Math.ceil(cooldownMs / 1000));
+        }
         if (requestOptions.signal?.aborted) {
           throw new DOMException("Aborted", "AbortError");
         }
@@ -6262,6 +6314,16 @@
         apiCallCount++;
 
         if (response.ok) {
+          const remHeader = response.headers?.get?.("X-Ratelimit-Remaining");
+          if (remHeader !== null && remHeader !== undefined) {
+            const remaining = parseInt(remHeader, 10);
+            if (Number.isFinite(remaining) && remaining <= 2) {
+              rateLimitCooldownUntil = Math.max(
+                rateLimitCooldownUntil,
+                Date.now() + parseRateLimitWaitSeconds(response, 2) * 1000
+              );
+            }
+          }
           return response;
         }
 
@@ -6879,115 +6941,117 @@
       return out;
     }
 
+    const COMBINE_FALLBACK_CONCURRENCY = 4;
     async function combineResults(jobs, hashResults, projectsData, authorData, versionData, gameVersion) {
-      const results = [];
       const hashResultByJob = new Map(hashResults.map((hr) => [hr.job, hr]));
       const environmentSupportCache = new Map();
       const authorFallbackCache = new Map();
       const projectLookupFallbackCache = new Map();
+      const directVersionsCache = new Map();
+      const mrpackRecoveryCache = new Map();
 
       async function resolveMrpackHashMissByFilename(job) {
         const { slugCandidate, query } = buildMrpackSearchCandidates(job?.title);
         if (!query) return null;
+        const selectedLoader = job?.constraints?.loader || modLoaderSelect.value;
+        const cacheKey = `${query}|${slugCandidate || ""}|${selectedLoader || ""}|${gameVersion || ""}`;
+        if (!mrpackRecoveryCache.has(cacheKey)) {
+          mrpackRecoveryCache.set(cacheKey, (async () => {
+            try {
+              const facets = [[`project_type:mod`]];
+              if (gameVersion) facets.push([`versions:${gameVersion}`]);
+              if (selectedLoader) facets.push([`categories:${selectedLoader}`]);
+              const response = await fetchWithRetry(
+                `https://api.modrinth.com/v2/search?query=${encodeURIComponent(query)}&limit=10&facets=${encodeURIComponent(JSON.stringify(facets))}`
+              );
+              if (!response.ok) return null;
+              const data = await response.json();
+              const hits = Array.isArray(data?.hits) ? data.hits : [];
+              if (hits.length === 0) return null;
 
-        try {
-          const facets = [[`project_type:mod`]];
-          if (gameVersion) facets.push([`versions:${gameVersion}`]);
-          const selectedLoader = job?.constraints?.loader || modLoaderSelect.value;
-          if (selectedLoader) facets.push([`categories:${selectedLoader}`]);
-          const response = await fetchWithRetry(
-            `https://api.modrinth.com/v2/search?query=${encodeURIComponent(query)}&limit=10&facets=${encodeURIComponent(JSON.stringify(facets))}`
-          );
-          if (!response.ok) return null;
-          const data = await response.json();
-          const hits = Array.isArray(data?.hits) ? data.hits : [];
-          if (hits.length === 0) return null;
+              const scored = hits
+                .filter((hit) => hit?.project_id)
+                .map((hit) => {
+                  const slug = String(hit.slug || "").toLowerCase();
+                  const title = String(hit.title || "").toLowerCase();
+                  let score = 0;
+                  if (slugCandidate && slug === slugCandidate) score += 100;
+                  if (slugCandidate && slug.startsWith(slugCandidate)) score += 60;
+                  if (slugCandidate && title.includes(slugCandidate)) score += 30;
+                  return { hit, score };
+                })
+                .sort((a, b) => b.score - a.score);
 
-          const scored = hits
-            .filter((hit) => hit?.project_id)
-            .map((hit) => {
-              const slug = String(hit.slug || "").toLowerCase();
-              const title = String(hit.title || "").toLowerCase();
-              let score = 0;
-              if (slugCandidate && slug === slugCandidate) score += 100;
-              if (slugCandidate && slug.startsWith(slugCandidate)) score += 60;
-              if (slugCandidate && title.includes(slugCandidate)) score += 30;
-              return { hit, score };
-            })
-            .sort((a, b) => b.score - a.score);
-
-          const best = scored[0]?.hit;
-          if (!best) return null;
-
-          if (projectsData[best.project_id]) return projectsData[best.project_id];
-
-          const projectResponse = await fetchWithRetry(`https://api.modrinth.com/v2/project/${best.project_id}`);
-          if (!projectResponse.ok) return null;
-          return await projectResponse.json();
-        } catch (_) {
-          return null;
+              const best = scored[0]?.hit;
+              if (!best) return null;
+              if (projectsData[best.project_id]) return projectsData[best.project_id];
+              return await resolveProjectDetailsByIdentifier(best.project_id);
+            } catch (_) {
+              return null;
+            }
+          })());
         }
+        return await mrpackRecoveryCache.get(cacheKey);
       }
 
       async function fetchDirectCompatibleVersions(projectId, context) {
-        const gameVersion = context.gameVersion;
-        const selectedLoader = context.selectedLoader;
+        const cacheKey = `${projectId}|${context.gameVersion || ""}|${context.selectedLoader || ""}|${context.artifactType || ""}`;
+        if (directVersionsCache.has(cacheKey)) return (await directVersionsCache.get(cacheKey)).slice();
+        if (pipelineMetrics) pipelineMetrics.fallbackLookups++;
+        const promise = (async () => {
+          const gameVersion = context.gameVersion;
+          const selectedLoader = context.selectedLoader;
 
-        const filterCompatible = (versions) => {
-          if (!Array.isArray(versions)) return [];
-          return versions
-            .filter((v) => {
-              const gameVersions = Array.isArray(v?.game_versions) ? v.game_versions : [];
-              if (gameVersion && !gameVersions.includes(gameVersion)) return false;
-              if (selectedLoader && !versionSupportsLoader(v, selectedLoader)) return false;
-              return true;
-            })
-            .sort((a, b) =>
-              (Date.parse(b.date_published) || 0) - (Date.parse(a.date_published) || 0)
+          const filterCompatible = (versions) => {
+            if (!Array.isArray(versions)) return [];
+            return versions
+              .filter((v) => {
+                const gameVersions = Array.isArray(v?.game_versions) ? v.game_versions : [];
+                if (gameVersion && !gameVersions.includes(gameVersion)) return false;
+                if (selectedLoader && !versionSupportsLoader(v, selectedLoader)) return false;
+                return true;
+              })
+              .sort((a, b) =>
+                (Date.parse(b.date_published) || 0) - (Date.parse(a.date_published) || 0)
+              );
+          };
+
+          try {
+            const v3Params = new URLSearchParams();
+            if (selectedLoader) {
+              const v3LoaderFilter = context.artifactType === "modpack" ? "mrpack" : selectedLoader;
+              v3Params.set("loaders", JSON.stringify([v3LoaderFilter]));
+            }
+            if (gameVersion) {
+              v3Params.set("loader_fields", JSON.stringify({ game_versions: [gameVersion] }));
+            }
+            const response = await fetchWithRetry(
+              `https://api.modrinth.com/v3/project/${projectId}/version?${v3Params.toString()}`
             );
-        };
-
-        try {
-          const v3Params = new URLSearchParams();
-          if (selectedLoader) {
-            const v3LoaderFilter =
-              context.artifactType === "modpack" ? "mrpack" : selectedLoader;
-            v3Params.set("loaders", JSON.stringify([v3LoaderFilter]));
+            if (response.ok) {
+              const directVersions = filterCompatible(await response.json());
+              if (directVersions.length > 0) return directVersions;
+            }
+          } catch (e) {
+            console.warn('v3 project versions failed, falling back to v2:', e);
           }
-          if (gameVersion) {
-            v3Params.set(
-              "loader_fields",
-              JSON.stringify({ game_versions: [gameVersion] })
+
+          try {
+            const v2Params = new URLSearchParams();
+            if (gameVersion) v2Params.set("game_versions", JSON.stringify([gameVersion]));
+            if (selectedLoader) v2Params.set("loaders", JSON.stringify([selectedLoader]));
+            const response = await fetchWithRetry(
+              `https://api.modrinth.com/v2/project/${projectId}/version?${v2Params.toString()}`
             );
+            if (!response.ok) return [];
+            return filterCompatible(await response.json());
+          } catch (e) {
+            console.warn('v2 project versions fallback failed:', e);
+            return [];
           }
-          const response = await fetchWithRetry(
-            `https://api.modrinth.com/v3/project/${projectId}/version?${v3Params.toString()}`
-          );
-          if (response.ok) {
-            const directVersions = filterCompatible(await response.json());
-            if (directVersions.length > 0) return directVersions;
-          }
-        } catch (e) {
-          console.warn('v3 project versions failed, falling back to v2:', e);
-        }
-
-        try {
-          const v2Params = new URLSearchParams();
-          if (gameVersion) {
-            v2Params.set("game_versions", JSON.stringify([gameVersion]));
-          }
-          if (selectedLoader) {
-            v2Params.set("loaders", JSON.stringify([selectedLoader]));
-          }
-          const response = await fetchWithRetry(
-            `https://api.modrinth.com/v2/project/${projectId}/version?${v2Params.toString()}`
-          );
-          if (!response.ok) return [];
-          return filterCompatible(await response.json());
-        } catch (e) {
-          console.warn('v2 project versions fallback failed:', e);
-          return [];
-        }
+        })();
+        directVersionsCache.set(cacheKey, promise);
+        return (await promise).slice();
       }
 
       async function resolveProjectDetailsByIdentifier(identifier) {
@@ -7043,16 +7107,15 @@
         return await authorFallbackCache.get(projectId);
       }
 
-      for (const job of jobs) {
+      const combinedEntries = await mapWithConcurrency(jobs, COMBINE_FALLBACK_CONCURRENCY, async (job) => {
         const lookupType = getJobLookupType(job);
         try {
           const identifier = getJobIdentifier(job);
           let projectDetails = null;
           let versionDetails = null;
-
           let fileHash = null;
-
           let artifactType = null;
+
           if (lookupType === "file") {
             if (hasAnyExtension(job.data.name, [".zip"])) {
               const cachedZipType = getCachedZipContentType(job.data);
@@ -7072,13 +7135,11 @@
               projectDetails = projectsData[hashResult.versionData.project_id];
               versionDetails = hashResult.versionData;
               fileHash = hashResult.hash;
-
               artifactType = inferArtifactTypeFromVersionLoaders(
                 artifactType,
                 getEffectiveVersionLoaders(versionDetails)
               );
             }
-
             if (!projectDetails && lookupType === "hash" && job.source === "mrpack") {
               const recoveredProject = await resolveMrpackHashMissByFilename(job);
               if (recoveredProject) {
@@ -7108,17 +7169,15 @@
               ((failedHash && pipelineApiFailures.hashes.has(failedHash)) ||
                 (failedProjectId && pipelineApiFailures.projectIds.has(failedProjectId)))
             );
-            results.push({
-              status: "failure",
-              title: lookupType === "file" ? job.data.name : job.title,
-              reason: apiTransientFailure
-                ? "Temporary API error"
-                : "Mod not found on Modrinth",
-              ...(apiTransientFailure
-                ? { apiTransientFailure: true, _retryJob: job }
-                : {}),
-            });
-            continue;
+            return {
+              result: {
+                status: "failure",
+                title: lookupType === "file" ? job.data.name : job.title,
+                reason: apiTransientFailure ? "Temporary API error" : "Mod not found on Modrinth",
+                ...(apiTransientFailure ? { apiTransientFailure: true, _retryJob: job } : {}),
+              },
+              download: null,
+            };
           }
 
           const versionInfo = versionData[projectDetails.id] || { versions: [], compatibilityStatus: 'no-versions' };
@@ -7134,41 +7193,25 @@
             environmentSupportCache
           );
 
-          if (
-            versions.length === 0 &&
-            artifactType === "mod" &&
-            resolutionContext.selectedLoader
-          ) {
+          if (versions.length === 0 && artifactType === "mod" && resolutionContext.selectedLoader) {
             const hasSelectedLoader = projectDetails.loaders?.includes(resolutionContext.selectedLoader);
             const hasSelectedGameVersion = projectDetails.game_versions?.includes(resolutionContext.gameVersion);
             const hasLargeVersionHistory = (projectDetails.versions?.length || 0) >= 400;
-            const shouldTryDirectFallback =
-              hasSelectedLoader &&
-              (hasSelectedGameVersion || hasLargeVersionHistory);
-
-            if (shouldTryDirectFallback) {
-              if (pipelineMetrics) pipelineMetrics.fallbackLookups++;
+            if (hasSelectedLoader && (hasSelectedGameVersion || hasLargeVersionHistory)) {
               const directVersions = await fetchDirectCompatibleVersions(projectDetails.id, resolutionContext);
-              if (directVersions.length > 0) {
-                versions = directVersions;
-              }
+              if (directVersions.length > 0) versions = directVersions;
             }
           }
 
           if (versionDetails && Array.isArray(versions)) {
             const hydratedInstalled =
               (Array.isArray(versionInfo.allVersions) ? versionInfo.allVersions : [])
-                .find((v) => v && v.id === versionDetails.id) ||
-              versionDetails;
+                .find((v) => v && v.id === versionDetails.id) || versionDetails;
             const isCompatible =
               Array.isArray(hydratedInstalled.game_versions) &&
               hydratedInstalled.game_versions.includes(resolutionContext.gameVersion) &&
-              (!resolutionContext.selectedLoader ||
-                versionSupportsLoader(
-                  hydratedInstalled,
-                  resolutionContext.selectedLoader
-                ));
-            const alreadyPresent = versions.some(v => v && v.id === hydratedInstalled.id);
+              (!resolutionContext.selectedLoader || versionSupportsLoader(hydratedInstalled, resolutionContext.selectedLoader));
+            const alreadyPresent = versions.some((v) => v && v.id === hydratedInstalled.id);
             if (isCompatible && !alreadyPresent) {
               versions = [hydratedInstalled, ...versions].sort((a, b) =>
                 (Date.parse(b.date_published) || 0) - (Date.parse(a.date_published) || 0)
@@ -7177,9 +7220,7 @@
           }
 
           const author = await resolveAuthorWithFallback(projectDetails);
-
           const latestVersion = versions[0];
-
           const baseResult = {
             modId: projectDetails.slug,
             projectId: projectDetails.id,
@@ -7231,52 +7272,59 @@
             const reason = isLoaderAgnostic
               ? `No ${typeNoun || 'compatible'} version available for MC ${gameVersion}.`
               : (reasonMap[compatibilityStatus] || `No compatible ${typeNoun ? `${typeNoun} ` : ''}version found for MC ${gameVersion}${loaderName ? ` on ${loaderName}` : ''}.`);
-            results.push(buildWarningResult(reason, gameVersion));
-            continue;
+            return { result: buildWarningResult(reason, gameVersion), download: null };
           }
 
           const primaryFile = selectArtifactFile(latestVersion, artifactType);
           if (!primaryFile) {
-            results.push(buildWarningResult("No primary file found for latest version.", mcVersionSelect.value));
-            continue;
+            return { result: buildWarningResult("No primary file found for latest version.", mcVersionSelect.value), download: null };
           }
 
           const isUpToDate = isInstalledModVersion(latestVersion, versionDetails?.version_number || null, versionDetails?.id || null);
-          upsertSuccessfulDownload({
-            url: primaryFile.url,
-            filename: primaryFile.filename,
-            hashes: primaryFile.hashes,
-            path: buildArtifactPath(artifactType, primaryFile.filename),
-            fileSize: primaryFile.size,
-            client_side: environmentSupport.client_side,
-            server_side: environmentSupport.server_side,
-            projectId: projectDetails.id,
-            artifactType,
-            isMrpackFile: job.isMrpackFile === true,
-          });
-
-          results.push({
-            ...baseResult,
-            status: "success",
-            isUpToDate,
-            all_versions: versions,
-            dependencies: Array.isArray(latestVersion.dependencies) ? latestVersion.dependencies : [],
-            targetVersion: latestVersion.version_number,
-            isDependency: job.isDependencyJob === true,
-            isMrpackFile: job.isMrpackFile === true,
-            gallery: projectDetails.gallery || [],
-            body: projectDetails.body || "",
-            links: collectProjectLinks(projectDetails),
-          });
+          return {
+            download: {
+              url: primaryFile.url,
+              filename: primaryFile.filename,
+              hashes: primaryFile.hashes,
+              path: buildArtifactPath(artifactType, primaryFile.filename),
+              fileSize: primaryFile.size,
+              client_side: environmentSupport.client_side,
+              server_side: environmentSupport.server_side,
+              projectId: projectDetails.id,
+              artifactType,
+              isMrpackFile: job.isMrpackFile === true,
+            },
+            result: {
+              ...baseResult,
+              status: "success",
+              isUpToDate,
+              all_versions: versions,
+              dependencies: Array.isArray(latestVersion.dependencies) ? latestVersion.dependencies : [],
+              targetVersion: latestVersion.version_number,
+              isDependency: job.isDependencyJob === true,
+              isMrpackFile: job.isMrpackFile === true,
+              gallery: projectDetails.gallery || [],
+              body: projectDetails.body || "",
+              links: collectProjectLinks(projectDetails),
+            },
+          };
         } catch (error) {
-          results.push({
-            status: "failure",
-            title: lookupType === "file" ? job.data.name : job.title,
-            reason: error.message
-          });
+          return {
+            result: {
+              status: "failure",
+              title: lookupType === "file" ? job.data.name : job.title,
+              reason: error.message,
+            },
+            download: null,
+          };
         }
-      }
+      });
 
+      const results = [];
+      for (const entry of combinedEntries) {
+        if (entry.download) upsertSuccessfulDownload(entry.download);
+        results.push(entry.result);
+      }
       return results;
     }
 
@@ -10020,6 +10068,52 @@
       const btn = e.target.closest(".download-link.bulk-select-mode.selected");
       if (btn && !btn.contains(e.relatedTarget)) btn.textContent = "Selected";
     });
+
+    (() => {
+      const TRIGGER_SEL = ".category-tooltip-container, .meta-tooltip-container, .dependency-tooltip-container, .conflict-tooltip-container, .dependency-chain-tooltip-container, .cache-indicator-container, .project-type-icon-container, .up-to-date-icon-container";
+      const CONTENT_SEL = ".category-tooltip, .meta-tooltip, .dependency-tooltip, .conflict-tooltip, .dependency-chain-tooltip, .cache-tooltip, .project-type-tooltip, .up-to-date-tooltip";
+      const tipEl = document.createElement("div");
+      tipEl.id = "floating-tooltip";
+      tipEl.setAttribute("role", "tooltip");
+      document.body.appendChild(tipEl);
+      let activeTrigger = null;
+
+      const hideTip = () => {
+        activeTrigger = null;
+        tipEl.classList.remove("visible");
+      };
+      const showTip = (trigger) => {
+        const src = trigger.querySelector(CONTENT_SEL);
+        if (!src || !src.innerHTML.trim()) return hideTip();
+        activeTrigger = trigger;
+        tipEl.innerHTML = src.innerHTML;
+        tipEl.classList.toggle("title-tooltip", Boolean(trigger.closest(".mod-title")));
+        tipEl.classList.toggle("align-left", src.classList.contains("dependency-chain-tooltip") || src.classList.contains("conflict-tooltip"));
+        tipEl.classList.remove("wrap");
+        const maxW = Math.min(400, window.innerWidth - 16);
+        if (src.classList.contains("conflict-tooltip") || tipEl.scrollWidth > maxW) tipEl.classList.add("wrap");
+        const anchor = trigger.closest(".mod-title") ? (trigger.querySelector("svg") || trigger) : trigger;
+        const rect = anchor.getBoundingClientRect();
+        const tipRect = tipEl.getBoundingClientRect();
+        const left = Math.max(8, Math.min(window.innerWidth - tipRect.width - 8, rect.left + (rect.width - tipRect.width) / 2));
+        let top = rect.top - tipRect.height - 8;
+        if (top < 8) top = rect.bottom + 8;
+        tipEl.style.left = `${Math.round(left)}px`;
+        tipEl.style.top = `${Math.round(top)}px`;
+        tipEl.classList.add("visible");
+      };
+
+      document.addEventListener("mouseover", (e) => {
+        const trigger = e.target?.closest?.(TRIGGER_SEL);
+        if (!trigger) { if (activeTrigger) hideTip(); return; }
+        if (trigger !== activeTrigger) showTip(trigger);
+      });
+      document.addEventListener("mouseout", (e) => {
+        if (activeTrigger && (!e.relatedTarget || !activeTrigger.contains(e.relatedTarget))) hideTip();
+      });
+      window.addEventListener("scroll", hideTip, { capture: true, passive: true });
+      document.addEventListener("pointerdown", hideTip, { passive: true });
+    })();
 
     function createWarningCard(mod) {
       const card = document.createElement("div");
